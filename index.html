@@ -18,7 +18,7 @@
 html{scroll-behavior:smooth}
 html,body{margin:0;padding:0}
 body{background:#111;-webkit-text-size-adjust:100%}
-img{display:block;max-width:none;user-select:none;-webkit-user-drag:none}
+img{display:block;max-width:none;user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none}
 .page{max-width:560px;margin:0 auto;background:#fff;overflow:hidden}
 
 /* ============ 表紙（基準サイズ 390 x 720） ============ */
@@ -74,7 +74,7 @@ img{display:block;max-width:none;user-select:none;-webkit-user-drag:none}
 }
 .mokuji-item{
   position:absolute;display:flex;align-items:center;gap:1.8cqw;
-  will-change:transform;cursor:pointer;
+  will-change:transform;cursor:pointer;z-index:2;
 }
 /* topic_mokuji_2〜5 の楕円形サイズを 37×37（基準幅390px換算）に設定 */
 .mokuji-num-circle{
@@ -124,6 +124,30 @@ img{display:block;max-width:none;user-select:none;-webkit-user-drag:none}
 }
 .layer img{width:100%;height:auto}
 .layer.box{height:calc(var(--h) / 596 * 100%)}
+
+/* 長押し拡大対象レイヤー */
+.layer[data-zoomable]{
+  cursor:zoom-in;
+  -webkit-touch-callout:none;
+  user-select:none;
+}
+
+/* 記事ページ内のGoogleマップボタン */
+.sheet-map-btn{
+  position:absolute;right:3.5%;bottom:2.8%;z-index:10;
+  display:inline-flex;align-items:center;gap:1.2cqw;
+  padding:1.4cqw 3cqw;border-radius:999px;
+  background:rgba(15,23,42,.82);color:#fff;text-decoration:none;
+  border:1px solid rgba(255,255,255,.35);
+  backdrop-filter:blur(4px);
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN",sans-serif;
+  font-weight:700;font-size:2.6cqw;line-height:1.2;
+  box-shadow:0 3px 10px rgba(0,0,0,.3);
+  transition:transform .15s ease,background-color .15s ease;
+}
+.sheet-map-btn:hover,.sheet-map-btn:focus-visible{
+  background:rgba(0,35,160,.95);transform:translateY(-1px);
+}
 
 /* 未送付テキストのCSS再現用 */
 .layer.txt .txt-inner{
@@ -196,7 +220,7 @@ img{display:block;max-width:none;user-select:none;-webkit-user-drag:none}
 .m2-item-3{left:35.5%;top:53.8%;width:59.5cqw}
 .m2-item-4{left:33.5%;top:67.2%;width:62.5cqw}
 
-/* Googleマップボタン */
+/* 裏表紙のGoogleマップボタン */
 .m2-map-btn{
   position:absolute;z-index:3;
   display:inline-flex;align-items:center;gap:1cqw;
@@ -212,6 +236,57 @@ img{display:block;max-width:none;user-select:none;-webkit-user-drag:none}
 .m2-map-btn-2{left:54%;top:48.8%}
 .m2-map-btn-3{left:55%;top:61.8%}
 .m2-map-btn-4{left:56%;top:79.8%}
+
+/* ============ 長押し拡大モーダル ============ */
+.zoom-modal{
+  position:fixed;inset:0;z-index:9999;
+  display:flex;align-items:center;justify-content:center;padding:24px;
+  background:rgba(10,16,32,.86);
+  backdrop-filter:blur(6px);
+  opacity:0;pointer-events:none;
+  transition:opacity .2s ease;
+}
+.zoom-modal.open{
+  opacity:1;pointer-events:auto;
+}
+.zoom-modal-inner{
+  position:relative;max-width:min(92vw,520px);max-height:85vh;
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+  transform:scale(.9);transition:transform .22s cubic-bezier(.2,.8,.2,1);
+}
+.zoom-modal.open .zoom-modal-inner{
+  transform:scale(1);
+}
+.zoom-modal-content{
+  max-width:100%;max-height:76vh;overflow:auto;
+  border-radius:12px;padding:10px;
+  background:rgba(255,255,255,.06);
+  box-shadow:0 16px 40px rgba(0,0,0,.5);
+}
+.zoom-modal-content img{
+  display:block;max-width:100%;max-height:70vh;width:auto;height:auto;
+  object-fit:contain;border-radius:6px;
+}
+.zoom-modal-content .txt-inner{
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  color:#fff;padding:12px 16px;max-width:440px;
+}
+.zoom-modal-content .txt-inner h2{
+  margin:0 0 12px;font-size:20px;line-height:1.35;text-align:center;
+}
+.zoom-modal-content .txt-inner p{
+  margin:0;font-size:15px;line-height:1.8;
+}
+.zoom-modal-hint{
+  margin:0;color:rgba(255,255,255,.78);
+  font-family:"Noto Sans JP",sans-serif;font-size:12px;
+}
+.zoom-modal-close{
+  position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;
+  width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.35);
+  background:rgba(0,0,0,.55);color:#fff;font-size:22px;line-height:1;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+}
 
 /* ============ 配置確認モード：URLの末尾に ?debug を付ける ============ */
 body.debug .layer,body.debug .mokuji-item,body.debug .m2-item{outline:1px dashed #ff00cc}
@@ -272,73 +347,76 @@ body.debug .layer::after{
     <div class="layer" data-name="bg_tariyan_02" data-depth="0" style="--x:-32;--y:-12;--w:960"><img src="images/bg_tariyan_02.png" alt="" loading="lazy" decoding="async"></div>
     <div class="layer" data-name="bg_tariyan_01" data-depth="0" style="--x:0;--y:0;--w:421"><img src="images/bg_tariyan_01.png" alt="鹿タリヤンの外観" loading="lazy" decoding="async"></div>
     <div class="layer box" data-name="bar(CSS)" data-depth="0" style="--x:0;--y:0;--w:40;--h:596;background:#BD965D"></div>
-    <div class="layer" data-name="kanji_shika" data-depth="-0.5" data-from="d" data-reveal style="--x:40;--y:0;--w:145"><img src="images/kanji_shika.png" alt="鹿" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="kanji_shika" data-depth="-0.5" data-from="d" data-reveal data-zoomable style="--x:40;--y:0;--w:145"><img src="images/kanji_shika.png" alt="鹿" loading="lazy" decoding="async"></div>
+    <a class="sheet-map-btn" href="https://www.google.com/maps/search/?api=1&query=%E9%B9%BF+tariyan+%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E8%96%A9%E6%91%A9%E5%B7%9D%E5%86%85%E5%B8%82%E6%9D%B1%E5%90%91%E7%94%B014-12" target="_blank" rel="noopener noreferrer">📍 Googleマップで開く</a>
   </section>
   <section class="sheet" id="tariyan-2" aria-label="鹿タリヤン 解説" style="--bg:#087169">
     <div class="layer" data-name="bg_tariyan_03" data-depth="-0.4" data-dx="0.08" data-lock="t" style="--x:-20;--y:-53;--w:168"><img src="images/bg_tariyan_03.png" alt="" loading="lazy" decoding="async"></div>
     <div class="layer" data-name="bg_tariyan_04" data-depth="-0.15" data-lock="t" style="--x:268;--y:-1;--w:167"><img src="images/bg_tariyan_04.png" alt="" loading="lazy" decoding="async"></div>
     <div class="layer box" data-name="tealbox(CSS)" data-depth="-0.25" data-reveal style="--x:260;--y:20;--w:64;--h:65;background:#087169"></div>
-    <div class="layer" data-name="topic_tariyan_01_" data-depth="-0.25" data-from="r" data-reveal style="--x:132;--y:20;--w:128"><img src="images/topic_tariyan_01_.png" alt="流れが生む統一感" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_tariyan_01_" data-depth="-0.25" data-from="r" data-reveal data-zoomable style="--x:132;--y:20;--w:128"><img src="images/topic_tariyan_01_.png" alt="流れが生む統一感" loading="lazy" decoding="async"></div>
     <div class="layer" data-name="bg_tariyan_05" data-depth="-0.45" data-dx="0.1" data-from="l" data-reveal style="--x:12;--y:256;--w:263"><img src="images/bg_tariyan_05.png" alt="" loading="lazy" decoding="async"></div>
-    <div class="layer" data-name="topic_tariyan_02" data-depth="-0.3" data-from="r" data-reveal style="--x:112;--y:103;--w:169"><img src="images/topic_tariyan_02.png" alt="名前の由来" loading="lazy" decoding="async"></div>
-    <div class="layer" data-name="topic_tariyan_03" data-depth="-0.2" data-from="l" data-reveal style="--x:23;--y:191;--w:127"><img src="images/topic_tariyan_03.png" alt="一文字の力強さ" loading="lazy" decoding="async"></div>
-    <div class="layer" data-name="topic_tariyan_06" data-depth="-0.3" data-lock="b" data-from="r" data-reveal style="--x:218;--y:407;--w:251"><img src="images/topic_tariyan_06.png" alt="看板の作りについて" loading="lazy" decoding="async"></div>
-    <div class="layer" data-name="topic_tariyan_04" data-depth="-0.2" data-reveal style="--x:145;--y:359;--w:85"><img src="images/topic_tariyan_04.png" alt="看板の解説" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_tariyan_02" data-depth="-0.3" data-from="r" data-reveal data-zoomable style="--x:112;--y:103;--w:169"><img src="images/topic_tariyan_02.png" alt="名前の由来" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_tariyan_03" data-depth="-0.2" data-from="l" data-reveal data-zoomable style="--x:23;--y:191;--w:127"><img src="images/topic_tariyan_03.png" alt="一文字の力強さ" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_tariyan_06" data-depth="-0.3" data-lock="b" data-from="r" data-reveal data-zoomable style="--x:218;--y:407;--w:251"><img src="images/topic_tariyan_06.png" alt="看板の作りについて" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_tariyan_04" data-depth="-0.2" data-reveal data-zoomable style="--x:145;--y:359;--w:85"><img src="images/topic_tariyan_04.png" alt="看板の解説" loading="lazy" decoding="async"></div>
     <div class="layer" data-name="bg_tariyan_07" data-depth="-0.8" data-dx="-0.12" data-rot="4" data-reveal style="--x:25;--y:343;--w:101"><img src="images/bg_tariyan_07.png" alt="" loading="lazy" decoding="async"></div>
     <div class="layer" data-name="bg_tariyan_08" data-depth="-0.5" data-lock="b" data-from="l" data-reveal style="--x:-10;--y:448;--w:210"><img src="images/bg_tariyan_08.png" alt="" loading="lazy" decoding="async"></div>
-    <div class="layer" data-name="topic_tariyan_05" data-depth="-0.25" data-reveal style="--x:119;--y:442;--w:127"><img src="images/topic_tariyan_05.png" alt="素材が生む温もり" loading="lazy" decoding="async"></div>
-    <div class="layer" data-name="bg_tariyan_06" data-depth="-0.7" data-rot="2" data-from="r" data-reveal style="--x:251;--y:119;--w:157"><img src="images/bg_tariyan_06.png" alt="鹿タリヤンの看板" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_tariyan_05" data-depth="-0.25" data-reveal data-zoomable style="--x:119;--y:442;--w:127"><img src="images/topic_tariyan_05.png" alt="素材が生む温もり" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="bg_tariyan_06" data-depth="-0.7" data-rot="2" data-from="r" data-reveal data-zoomable style="--x:251;--y:119;--w:157"><img src="images/bg_tariyan_06.png" alt="鹿タリヤンの看板" loading="lazy" decoding="async"></div>
   </section>
 
   <!-- ================= 記事2：かっぱ亭 ================= -->
   <section class="sheet" id="kappatei-1" aria-label="かっぱ亭" style="--bg:#35838D">
     <div class="layer" data-name="kappatei_left_baked" data-depth="0" data-zoom="0.04" style="--x:0;--y:0;--w:421"><img src="images/kappatei_left_baked.png" alt="かっぱ亭の外観（田海店・東向田店）" loading="lazy" decoding="async"></div>
-    <div class="layer" data-name="topic_kappatei_10" data-depth="-0.35" data-reveal style="--x:203;--y:215;--w:65"><img src="images/topic_kappatei_10.png" alt="かっぱ亭ロゴ" loading="lazy" decoding="async"></div>
-    <div class="layer" data-name="topic_kappatei_01" data-depth="-0.2" data-from="l" data-reveal style="--x:40;--y:485;--w:235"><img src="images/topic_kappatei_01.png" alt="田海店・東向田店の住所" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_kappatei_10" data-depth="-0.35" data-reveal data-zoomable style="--x:203;--y:215;--w:65"><img src="images/topic_kappatei_10.png" alt="かっぱ亭ロゴ" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_kappatei_01" data-depth="-0.2" data-from="l" data-reveal data-zoomable style="--x:40;--y:485;--w:235"><img src="images/topic_kappatei_01.png" alt="田海店・東向田店の住所" loading="lazy" decoding="async"></div>
+    <a class="sheet-map-btn" href="https://www.google.com/maps/search/?api=1&query=%E3%81%8B%E3%81%A3%E3%81%B1%E4%BA%AD+%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E8%96%A9%E6%91%A9%E5%B7%9D%E5%86%85%E5%B8%82%E7%94%B0%E6%B5%B7%E7%94%BA1523" target="_blank" rel="noopener noreferrer">📍 Googleマップで開く</a>
   </section>
   <section class="sheet" id="kappatei-2" aria-label="かっぱ亭 解説" style="--bg:#35838D">
     <div class="layer" data-name="bg_kappatei_03" data-depth="0" data-lock="tb" style="--x:-424;--y:-13;--w:871"><img src="images/bg_kappatei_03.png" alt="" loading="lazy" decoding="async"></div>
-    <div class="layer" data-name="cut_kappatei_01" data-depth="0.2" data-lock="t" style="--x:-49;--y:-6;--w:269"><img src="images/cut_kappatei_01.png" alt="店内のカウンター" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="cut_kappatei_01" data-depth="0.2" data-lock="t" data-zoomable style="--x:-49;--y:-6;--w:269"><img src="images/cut_kappatei_01.png" alt="店内のカウンター" loading="lazy" decoding="async"></div>
     <div class="layer" data-name="bg_kappatei_02" data-depth="-0.35" data-from="r" data-reveal style="--x:311;--y:164;--w:113"><img src="images/bg_kappatei_02.png" alt="" loading="lazy" decoding="async"></div>
-    <div class="layer" data-name="topic_kappatei_04" data-depth="-0.4" data-reveal style="--x:102;--y:111;--w:243"><img src="images/topic_kappatei_04.png" alt="かっぱ亭のロゴ" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_kappatei_04" data-depth="-0.4" data-reveal data-zoomable style="--x:102;--y:111;--w:243"><img src="images/topic_kappatei_04.png" alt="かっぱ亭のロゴ" loading="lazy" decoding="async"></div>
     <div class="layer box" data-name="whitebox_A(CSS)" data-depth="-0.2" data-reveal style="--x:13;--y:202;--w:127;--h:160;background:#fff"></div>
-    <div class="layer" data-name="topic_kappatei_06" data-depth="-0.2" data-from="l" data-reveal style="--x:18;--y:201;--w:116"><img src="images/topic_kappatei_06.png" alt="文字の大きさをいじくりました" loading="lazy" decoding="async"></div>
-    <div class="layer" data-name="topic_kappa_03" data-depth="-0.3" data-from="l" data-reveal style="--x:18;--y:70;--w:140"><img src="images/topic_kappa_03.png" alt="丸の中の密と疎" loading="lazy" decoding="async"></div>
-    <div class="layer" data-name="topic_kappatei_05" data-depth="-0.3" data-from="r" data-reveal style="--x:250;--y:58;--w:165"><img src="images/topic_kappatei_05.png" alt="大きさが生む躍動感" loading="lazy" decoding="async"></div>
-    <div class="layer" data-name="topic_kappatei_07" data-depth="-0.25" data-reveal style="--x:124;--y:353;--w:156"><img src="images/topic_kappatei_07.png" alt="一文字が生むまとまり" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_kappatei_06" data-depth="-0.2" data-from="l" data-reveal data-zoomable style="--x:18;--y:201;--w:116"><img src="images/topic_kappatei_06.png" alt="文字の大きさをいじくりました" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_kappa_03" data-depth="-0.3" data-from="l" data-reveal data-zoomable style="--x:18;--y:70;--w:140"><img src="images/topic_kappa_03.png" alt="丸の中の密と疎" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_kappatei_05" data-depth="-0.3" data-from="r" data-reveal data-zoomable style="--x:250;--y:58;--w:165"><img src="images/topic_kappatei_05.png" alt="大きさが生む躍動感" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_kappatei_07" data-depth="-0.25" data-reveal data-zoomable style="--x:124;--y:353;--w:156"><img src="images/topic_kappatei_07.png" alt="一文字が生むまとまり" loading="lazy" decoding="async"></div>
     <div class="layer box" data-name="whitebox_B(CSS)" data-depth="-0.25" data-reveal style="--x:281;--y:348;--w:141;--h:147;background:#fff"></div>
-    <div class="layer" data-name="topic_kappatei_09" data-depth="-0.25" data-from="r" data-reveal style="--x:280;--y:366;--w:143"><img src="images/topic_kappatei_09.png" alt="平成明朝W9" loading="lazy" decoding="async"></div>
-    <div class="layer" data-name="topic_kappatei_08" data-depth="-0.55" data-dx="0.1" data-from="l" data-reveal style="--x:12;--y:411;--w:235"><img src="images/topic_kappatei_08.png" alt="かっぱ亭の看板" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_kappatei_09" data-depth="-0.25" data-from="r" data-reveal data-zoomable style="--x:280;--y:366;--w:143"><img src="images/topic_kappatei_09.png" alt="平成明朝W9" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_kappatei_08" data-depth="-0.55" data-dx="0.1" data-from="l" data-reveal data-zoomable style="--x:12;--y:411;--w:235"><img src="images/topic_kappatei_08.png" alt="かっぱ亭の看板" loading="lazy" decoding="async"></div>
   </section>
 
   <!-- ================= 記事3：Ensemble ================= -->
   <section class="sheet" id="ensemble-1" aria-label="Ensemble" style="--bg:#1D3987">
     <div class="layer" data-name="ensemble_left_baked" data-depth="0" data-zoom="0.03" style="--x:0;--y:0;--w:421"><img src="images/ensemble_left_baked.png" alt="Drink×Caf'e Ensembleの外観" loading="lazy" decoding="async"></div>
-    <div class="layer" data-name="topic_ensemble_1" data-depth="-0.35" data-from="l" data-reveal style="--x:40;--y:8;--w:279"><img src="images/topic_ensemble_1.png" alt="Drink×Caf'e Ensemble" loading="lazy" decoding="async"></div>
-    <div class="layer" data-name="topic_ensemble_2" data-depth="-0.25" data-from="l" data-reveal style="--x:40;--y:126;--w:236"><img src="images/topic_ensemble_2.png" alt="鹿児島県薩摩川内市上川内町5253" loading="lazy" decoding="async"></div>
-    <div class="layer" data-name="cut_ensemble_2" data-depth="-0.35" data-dx="-0.06" data-from="r" data-reveal style="--x:219;--y:392;--w:202"><img src="images/cut_ensemble_2.png" alt="Ensemble店舗正面" loading="lazy" decoding="async"></div>
-    <div class="layer" data-name="topic_ensemble_6" data-depth="-0.25" data-from="l" data-reveal style="--x:31;--y:434;--w:168"><img src="images/topic_ensemble_6.png" alt="おさまりが生む愛おしさ" loading="lazy" decoding="async"></div>
-    <div class="layer" data-name="topic_ensemble_7" data-depth="-0.25" data-from="r" data-reveal style="--x:236;--y:520;--w:186"><img src="images/topic_ensemble_7.png" alt="アンサンブルの意味とは？" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_ensemble_1" data-depth="-0.35" data-from="l" data-reveal data-zoomable style="--x:40;--y:8;--w:279"><img src="images/topic_ensemble_1.png" alt="Drink×Caf'e Ensemble" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_ensemble_2" data-depth="-0.25" data-from="l" data-reveal data-zoomable style="--x:40;--y:126;--w:236"><img src="images/topic_ensemble_2.png" alt="鹿児島県薩摩川内市上川内町5253" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="cut_ensemble_2" data-depth="-0.35" data-dx="-0.06" data-from="r" data-reveal data-zoomable style="--x:219;--y:392;--w:202"><img src="images/cut_ensemble_2.png" alt="Ensemble店舗正面" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_ensemble_6" data-depth="-0.25" data-from="l" data-reveal data-zoomable style="--x:31;--y:434;--w:168"><img src="images/topic_ensemble_6.png" alt="おさまりが生む愛おしさ" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_ensemble_7" data-depth="-0.25" data-from="r" data-reveal data-zoomable style="--x:236;--y:520;--w:186"><img src="images/topic_ensemble_7.png" alt="アンサンブルの意味とは？" loading="lazy" decoding="async"></div>
+    <a class="sheet-map-btn" href="https://www.google.com/maps/search/?api=1&query=Ensemble+%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E8%96%A9%E6%91%A9%E5%B7%9D%E5%86%85%E5%B8%82%E4%B8%8A%E5%B7%9D%E5%86%85%E7%94%BA5253" target="_blank" rel="noopener noreferrer">📍 Googleマップで開く</a>
   </section>
   <section class="sheet" id="ensemble-2" aria-label="Ensemble 解説" style="--bg:#1D3987">
     <div class="layer" data-name="bg_ensemble" data-depth="0" data-lock="tb" style="--x:-421;--y:0;--w:842"><img src="images/bg_ensemble.png" alt="" loading="lazy" decoding="async"></div>
-    <div class="layer" data-name="topic_ensemble_8" data-depth="-0.35" data-from="d" data-reveal style="--x:66;--y:24;--w:142"><img src="images/topic_ensemble_8.png" alt="Ensembleロゴの構成分析" loading="lazy" decoding="async"></div>
-    <div class="layer txt" data-name="text_ensemble_A(CSS)" data-depth="-0.25" data-from="r" data-reveal style="--x:223;--y:52;--w:190">
+    <div class="layer" data-name="topic_ensemble_8" data-depth="-0.35" data-from="d" data-reveal data-zoomable style="--x:66;--y:24;--w:142"><img src="images/topic_ensemble_8.png" alt="Ensembleロゴの構成分析" loading="lazy" decoding="async"></div>
+    <div class="layer txt" data-name="text_ensemble_A(CSS)" data-depth="-0.25" data-from="r" data-reveal data-zoomable style="--x:223;--y:52;--w:190">
       <div class="txt-inner">
         <h2>全体のまとまりの良さ</h2>
         <p>一文字一文字の個性の強さをこんなにも自然にまとめあげているのは、おそらく文字の流れと全体のまとまった形の影響だと思います。</p>
       </div>
     </div>
-    <div class="layer" data-name="topic_ensemble_3" data-depth="-0.45" data-from="l" data-reveal style="--x:26;--y:194;--w:377"><img src="images/topic_ensemble_3.png" alt="Ensembleロゴ" loading="lazy" decoding="async"></div>
-    <div class="layer" data-name="topic_ensemble_9" data-depth="-0.35" data-from="l" data-reveal style="--x:31;--y:343;--w:274"><img src="images/topic_ensemble_9.png" alt="フォントRavie" loading="lazy" decoding="async"></div>
-    <div class="layer txt" data-name="text_ensemble_B(CSS)" data-depth="-0.25" data-from="r" data-reveal style="--x:231;--y:367;--w:183">
+    <div class="layer" data-name="topic_ensemble_3" data-depth="-0.45" data-from="l" data-reveal data-zoomable style="--x:26;--y:194;--w:377"><img src="images/topic_ensemble_3.png" alt="Ensembleロゴ" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_ensemble_9" data-depth="-0.35" data-from="l" data-reveal data-zoomable style="--x:31;--y:343;--w:274"><img src="images/topic_ensemble_9.png" alt="フォントRavie" loading="lazy" decoding="async"></div>
+    <div class="layer txt" data-name="text_ensemble_B(CSS)" data-depth="-0.25" data-from="r" data-reveal data-zoomable style="--x:231;--y:367;--w:183">
       <div class="txt-inner">
         <h2>かすかな安定感</h2>
         <p>一見同じ形に見えてもかすかに形が違うことで文字どうしの間など、バランスの良い密度が生まれていると思います。</p>
       </div>
     </div>
-    <div class="layer" data-name="cut_ensemble_1" data-depth="-0.3" data-lock="b" data-from="r" data-reveal style="--x:198;--y:468;--w:223"><img src="images/cut_ensemble_1.png" alt="店内の雑貨ディスプレイ" loading="lazy" decoding="async"></div>
-    <div class="layer" data-name="topic_ensemble_10" data-depth="-0.45" data-dx="0.06" data-from="l" data-reveal style="--x:3;--y:479;--w:223"><img src="images/topic_ensemble_10.png" alt="入れ替えてみた比較分析" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="cut_ensemble_1" data-depth="-0.3" data-lock="b" data-from="r" data-reveal data-zoomable style="--x:198;--y:468;--w:223"><img src="images/cut_ensemble_1.png" alt="店内の雑貨ディスプレイ" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_ensemble_10" data-depth="-0.45" data-dx="0.06" data-from="l" data-reveal data-zoomable style="--x:3;--y:479;--w:223"><img src="images/topic_ensemble_10.png" alt="入れ替えてみた比較分析" loading="lazy" decoding="async"></div>
   </section>
 
   <!-- 区切り帯（kanseirei2_2.png 準拠） -->
@@ -348,9 +426,10 @@ body.debug .layer::after{
   <section class="sheet" id="french-1" aria-label="フレンチバルナカムラ" style="--bg:#1D2A87">
     <div class="layer" data-name="french_left_baked" data-depth="0" data-zoom="0.03" style="--x:38;--y:0;--w:383"><img src="images/french_left_baked.png" alt="フレンチバルナカムラの入口" loading="lazy" decoding="async"></div>
     <div class="layer" data-name="bg_french_1" data-depth="0" data-lock="tb" style="--x:0;--y:0;--w:38"><img src="images/bg_french_1.png" alt="" loading="lazy" decoding="async"></div>
-    <div class="layer" data-name="cut_french" data-depth="-0.55" data-rot="-2" data-from="l" data-reveal style="--x:64;--y:370;--w:136"><img src="images/cut_french.png" alt="フレンチバルナカムラの置き看板" loading="lazy" decoding="async"></div>
-    <div class="layer" data-name="topic_french_2" data-depth="-0.25" data-from="r" data-reveal style="--x:200;--y:268;--w:221"><img src="images/topic_french_2.png" alt="鹿児島県薩摩川内市西向田町14-23 カリヤビル202" loading="lazy" decoding="async"></div>
-    <div class="layer" data-name="topic_french_1" data-depth="-0.4" data-from="l" data-reveal style="--x:38;--y:228;--w:146"><img src="images/topic_french_1.png" alt="flenchbar ナカムラ" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="cut_french" data-depth="-0.55" data-rot="-2" data-from="l" data-reveal data-zoomable style="--x:64;--y:370;--w:136"><img src="images/cut_french.png" alt="フレンチバルナカムラの置き看板" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_french_2" data-depth="-0.25" data-from="r" data-reveal data-zoomable style="--x:200;--y:268;--w:221"><img src="images/topic_french_2.png" alt="鹿児島県薩摩川内市西向田町14-23 カリヤビル202" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_french_1" data-depth="-0.4" data-from="l" data-reveal data-zoomable style="--x:38;--y:228;--w:146"><img src="images/topic_french_1.png" alt="flenchbar ナカムラ" loading="lazy" decoding="async"></div>
+    <a class="sheet-map-btn" href="https://www.google.com/maps/search/?api=1&query=%E3%83%95%E3%83%AC%E3%83%B3%E3%83%81%E3%83%90%E3%83%AB%E3%83%8A%E3%82%AB%E3%83%A0%E3%83%A9+%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E8%96%A9%E6%91%A9%E5%B7%9D%E5%86%85%E5%B8%82%E8%A5%BF%E5%90%91%E7%94%B0%E7%94%BA14-23" target="_blank" rel="noopener noreferrer">📍 Googleマップで開く</a>
   </section>
   <section class="sheet" id="french-2" aria-label="フレンチバルナカムラ 解説" style="--bg:#1D2A87">
     <div class="layer" data-name="bg_french_2" data-depth="0" data-lock="tb" style="--x:-421;--y:0;--w:842"><img src="images/bg_french_2.png" alt="" loading="lazy" decoding="async"></div>
@@ -360,15 +439,15 @@ body.debug .layer::after{
     <div class="layer box" data-name="white_strip_4(CSS)" data-depth="-0.25" data-reveal style="--x:18;--y:99;--w:152;--h:11;background:#fff"></div>
     <div class="layer box" data-name="white_strip_5(CSS)" data-depth="-0.25" data-reveal style="--x:18;--y:113;--w:152;--h:11;background:#fff"></div>
     <div class="layer box" data-name="white_strip_6(CSS)" data-depth="-0.25" data-reveal style="--x:18;--y:127;--w:82;--h:11;background:#fff"></div>
-    <div class="layer" data-name="topic_french_5" data-depth="-0.25" data-from="l" data-reveal style="--x:18;--y:33;--w:176"><img src="images/topic_french_5.png" alt="一目で分かるおさまりの良さ" loading="lazy" decoding="async"></div>
-    <div class="layer" data-name="topic_french_4" data-depth="-0.3" data-from="r" data-reveal style="--x:200;--y:118;--w:216"><img src="images/topic_french_4.png" alt="バルの意味" loading="lazy" decoding="async"></div>
-    <div class="layer" data-name="topic_french_7" data-depth="-0.45" data-dx="0.06" data-reveal style="--x:10;--y:202;--w:401"><img src="images/topic_french_7.png" alt="ロゴデザインのバランス分析" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_french_5" data-depth="-0.25" data-from="l" data-reveal data-zoomable style="--x:18;--y:33;--w:176"><img src="images/topic_french_5.png" alt="一目で分かるおさまりの良さ" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_french_4" data-depth="-0.3" data-from="r" data-reveal data-zoomable style="--x:200;--y:118;--w:216"><img src="images/topic_french_4.png" alt="バルの意味" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_french_7" data-depth="-0.45" data-dx="0.06" data-reveal data-zoomable style="--x:10;--y:202;--w:401"><img src="images/topic_french_7.png" alt="ロゴデザインのバランス分析" loading="lazy" decoding="async"></div>
     <div class="layer box" data-name="white_strip_7(CSS)" data-depth="-0.25" data-reveal style="--x:18;--y:406;--w:150;--h:13;background:#fff"></div>
     <div class="layer box" data-name="white_strip_8(CSS)" data-depth="-0.25" data-reveal style="--x:18;--y:444;--w:146;--h:11;background:#fff"></div>
     <div class="layer box" data-name="white_strip_9(CSS)" data-depth="-0.25" data-reveal style="--x:18;--y:458;--w:146;--h:11;background:#fff"></div>
     <div class="layer box" data-name="white_strip_10(CSS)" data-depth="-0.25" data-reveal style="--x:18;--y:472;--w:146;--h:11;background:#fff"></div>
-    <div class="layer" data-name="topic_fernch_6" data-depth="-0.25" data-from="l" data-reveal style="--x:18;--y:406;--w:152"><img src="images/topic_fernch_6.png" alt="くずれたバランスの良さ" loading="lazy" decoding="async"></div>
-    <div class="layer" data-name="topic_french_3" data-depth="-0.35" data-from="r" data-reveal style="--x:18;--y:509;--w:382"><img src="images/topic_french_3.png" alt="そろえてみました比較" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_fernch_6" data-depth="-0.25" data-from="l" data-reveal data-zoomable style="--x:18;--y:406;--w:152"><img src="images/topic_fernch_6.png" alt="くずれたバランスの良さ" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_french_3" data-depth="-0.35" data-from="r" data-reveal data-zoomable style="--x:18;--y:509;--w:382"><img src="images/topic_french_3.png" alt="そろえてみました比較" loading="lazy" decoding="async"></div>
   </section>
 
   <!-- 赤い太帯（kanseirei2_2.png 準拠） -->
@@ -384,25 +463,34 @@ body.debug .layer::after{
     <div class="m2-item m2-item-1" data-spring>
       <img src="images/topic_mokuji_6_2.png" data-fallback="images/topic_mokuji_6.png" alt="鹿 tariyan 鹿児島県薩摩川内市東向田14-12" decoding="async">
     </div>
-    <a class="m2-map-btn m2-map-btn-1" href="https://www.google.com/maps/search/?api=1&query=%E9%B9%BF+tariyan+%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E8%96%A9%E6%91%A9%E5%B7%9D%E5%86%85%E5%B8%82%E6%9D%B1%E5%90%91%E7%94%B014-12" target="_blank" rel="noopener noreferrer">Googleマップで開く</a>
+    <a class="m2-map-btn m2-map-btn-1" href="https://www.google.com/maps/search/?api=1&query=%E9%B9%BF+tariyan+%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E8%96%A9%E6%91%A9%E5%B7%9D%E5%86%85%E5%B8%82%E6%9D%B1%E5%90%91%E7%94%B014-12" target="_blank" rel="noopener noreferrer">📍 Googleマップで開く</a>
 
     <div class="m2-item m2-item-2" data-spring>
       <img src="images/topic_mokuji_7_2.png" data-fallback="images/topic_mokuji_7.png" alt="かっぱ亭 鹿児島県薩摩川内市田海町1523" decoding="async">
     </div>
-    <a class="m2-map-btn m2-map-btn-2" href="https://www.google.com/maps/search/?api=1&query=%E3%81%8B%E3%81%A3%E3%81%B1%E4%BA%AD+%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E8%96%A9%E6%91%A9%E5%B7%9D%E5%86%85%E5%B8%82%E7%94%B0%E6%B5%B7%E7%94%BA1523" target="_blank" rel="noopener noreferrer">Googleマップで開く</a>
+    <a class="m2-map-btn m2-map-btn-2" href="https://www.google.com/maps/search/?api=1&query=%E3%81%8B%E3%81%A3%E3%81%B1%E4%BA%AD+%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E8%96%A9%E6%91%A9%E5%B7%9D%E5%86%85%E5%B8%82%E7%94%B0%E6%B5%B7%E7%94%BA1523" target="_blank" rel="noopener noreferrer">📍 Googleマップで開く</a>
 
     <div class="m2-item m2-item-3" data-spring>
       <img src="images/topic_mokuji_8_2.png" data-fallback="images/topic_mokuji_8.png" alt="Ensemble 鹿児島県薩摩川内市上川内町5253" decoding="async">
     </div>
-    <a class="m2-map-btn m2-map-btn-3" href="https://www.google.com/maps/search/?api=1&query=Ensemble+%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E8%96%A9%E6%91%A9%E5%B7%9D%E5%86%85%E5%B8%82%E4%B8%8A%E5%B7%9D%E5%86%85%E7%94%BA5253" target="_blank" rel="noopener noreferrer">Googleマップで開く</a>
+    <a class="m2-map-btn m2-map-btn-3" href="https://www.google.com/maps/search/?api=1&query=Ensemble+%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E8%96%A9%E6%91%A9%E5%B7%9D%E5%86%85%E5%B8%82%E4%B8%8A%E5%B7%9D%E5%86%85%E7%94%BA5253" target="_blank" rel="noopener noreferrer">📍 Googleマップで開く</a>
 
     <div class="m2-item m2-item-4" data-spring>
       <img src="images/topi_mokuji_9.png" data-fallback="images/topic_mokuji_9.png" alt="フレンチバルナカムラ 鹿児島県薩摩川内市西向田町14-23 カリヤビル202" decoding="async">
     </div>
-    <a class="m2-map-btn m2-map-btn-4" href="https://www.google.com/maps/search/?api=1&query=%E3%83%95%E3%83%AC%E3%83%B3%E3%83%81%E3%83%90%E3%83%AB%E3%83%8A%E3%82%AB%E3%83%A0%E3%83%A9+%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E8%96%A9%E6%91%A9%E5%B7%9D%E5%86%85%E5%B8%82%E8%A5%BF%E5%90%91%E7%94%B0%E7%94%BA14-23" target="_blank" rel="noopener noreferrer">Googleマップで開く</a>
+    <a class="m2-map-btn m2-map-btn-4" href="https://www.google.com/maps/search/?api=1&query=%E3%83%95%E3%83%AC%E3%83%B3%E3%83%81%E3%83%90%E3%83%AB%E3%83%8A%E3%82%AB%E3%83%A0%E3%83%A9+%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E8%96%A9%E6%91%A9%E5%B7%9D%E5%86%85%E5%B8%82%E8%A5%BF%E5%90%91%E7%94%B0%E7%94%BA14-23" target="_blank" rel="noopener noreferrer">📍 Googleマップで開く</a>
   </footer>
 
 </main>
+
+<!-- 長押し拡大モーダル -->
+<div class="zoom-modal" id="zoomModal" aria-hidden="true" role="dialog" aria-label="拡大表示">
+  <button class="zoom-modal-close" type="button" aria-label="閉じる">×</button>
+  <div class="zoom-modal-inner">
+    <div class="zoom-modal-content" id="zoomModalContent"></div>
+    <p class="zoom-modal-hint">画面をタップすると閉じます</p>
+  </div>
+</div>
 
 <script>
 (function(){
@@ -463,6 +551,77 @@ body.debug .layer::after{
       }
     });
   });
+
+  /* ---------- 長押し拡大表示（topic・画像・テキスト注視用） ---------- */
+  (function setupLongPressZoom(){
+    var modal = document.getElementById('zoomModal');
+    var content = document.getElementById('zoomModalContent');
+    var closeBtn = modal.querySelector('.zoom-modal-close');
+    var timer = 0;
+    var startX = 0, startY = 0;
+
+    function openZoom(layer){
+      content.innerHTML = '';
+      var img = layer.querySelector('img');
+      var txt = layer.querySelector('.txt-inner');
+      if (img){
+        var cloneImg = document.createElement('img');
+        cloneImg.src = img.currentSrc || img.src;
+        cloneImg.alt = img.alt || '';
+        content.appendChild(cloneImg);
+      } else if (txt){
+        content.appendChild(txt.cloneNode(true));
+      } else {
+        return;
+      }
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeZoom(){
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+    }
+
+    document.querySelectorAll('.layer[data-zoomable]').forEach(function(layer){
+      layer.addEventListener('pointerdown', function(e){
+        if (e.button && e.button !== 0) return;
+        startX = e.clientX;
+        startY = e.clientY;
+        clearTimeout(timer);
+        timer = setTimeout(function(){
+          openZoom(layer);
+        }, 350);
+      }, {passive:true});
+
+      layer.addEventListener('pointermove', function(e){
+        if (timer && Math.hypot(e.clientX - startX, e.clientY - startY) > 10){
+          clearTimeout(timer);
+          timer = 0;
+        }
+      }, {passive:true});
+
+      ['pointerup','pointercancel','pointerleave'].forEach(function(ev){
+        layer.addEventListener(ev, function(){
+          clearTimeout(timer);
+          timer = 0;
+        }, {passive:true});
+      });
+
+      layer.addEventListener('contextmenu', function(e){
+        e.preventDefault();
+      });
+    });
+
+    modal.addEventListener('click', closeZoom);
+    closeBtn.addEventListener('click', function(e){
+      e.stopPropagation();
+      closeZoom();
+    });
+    window.addEventListener('keydown', function(e){
+      if (e.key === 'Escape' && modal.classList.contains('open')) closeZoom();
+    });
+  })();
 
   /* ---------- 共通ばねインタラクション生成関数（表紙の題字・目次・裏表紙用） ---------- */
   function setupSpringGroup(container, selector, radiusScale, forceScale){
