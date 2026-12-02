@@ -75,28 +75,27 @@ img{display:block;max-width:none;user-select:none;-webkit-user-drag:none}
   position:absolute;display:flex;align-items:center;gap:1.8cqw;
   will-change:transform;cursor:default;
 }
+/* kanseirei2_2.png に合わせて円と番号画像のサイズを調整 */
 .mokuji-num-circle{
-  position:relative;width:15.4cqw;height:15.4cqw;border-radius:50%;background:#fff;
+  position:relative;width:14.2cqw;height:14.2cqw;border-radius:50%;background:#fff;
   display:flex;align-items:center;justify-content:center;flex-shrink:0;
 }
-.mokuji-num-text{
-  font-family:"Noto Sans JP",sans-serif;font-weight:900;font-size:12.8cqw;line-height:1;color:#1A3588;
-}
 .mokuji-num-img{
-  position:relative;height:auto;
+  width:70%;height:auto;object-fit:contain;
 }
-.mokuji-num-img.num-2{width:325%;left:-106%;top:1%}
-.mokuji-num-img.num-3{width:270%;left:76%;top:1%}
-.mokuji-num-img.num-4{width:300%;left:-98%;top:1%}
+.mokuji-num-img.n1{width:64%;transform:translateX(-4%)}
+.mokuji-num-img.n2{width:74%;transform:translateY(2%)}
+.mokuji-num-img.n3{width:76%;transform:translateX(2%)}
+.mokuji-num-img.n4{width:74%;transform:translateY(-2%)}
 
 .mokuji-label{
   font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN",sans-serif;
-  font-weight:900;font-size:4.4cqw;line-height:1.1;color:#fff;white-space:nowrap;
+  font-weight:900;font-size:4.2cqw;line-height:1.1;color:#fff;white-space:nowrap;
 }
-.mokuji-1{left:10.5%;top:19.6%}
-.mokuji-2{left:36.5%;top:32.2%}
-.mokuji-3{left:10.5%;top:44.8%}
-.mokuji-4{left:22.5%;top:57.4%}
+.mokuji-1{left:10.5%;top:19.8%}
+.mokuji-2{left:38.5%;top:32.2%}
+.mokuji-3{left:10.5%;top:44.6%}
+.mokuji-4{left:24.5%;top:57.0%}
 
 /* 記事間の区切り帯（kanseirei2_2.png 準拠） */
 .sep-band{
@@ -181,7 +180,7 @@ img{display:block;max-width:none;user-select:none;-webkit-user-drag:none}
 .m2-photo-4{left:17.2%;top:64.5%;width:39cqw;height:39cqw}
 .m2-photo-4 img{object-position:50% 48%}
 
-/* 店舗名・住所アイテム（topic_mokuji_6〜8 + 4店舗目CSS補完） */
+/* 店舗名・住所アイテム（topic_mokuji_6_2〜8_2 + topi_mokuji_9） */
 .m2-item{
   position:absolute;will-change:transform;cursor:default;
 }
@@ -189,17 +188,7 @@ img{display:block;max-width:none;user-select:none;-webkit-user-drag:none}
 .m2-item-1{left:36.2%;top:26.5%;width:59.5cqw}
 .m2-item-2{left:34.2%;top:40.2%;width:59.5cqw}
 .m2-item-3{left:35.5%;top:53.8%;width:59.5cqw}
-.m2-item-4{left:33.5%;top:67.2%;width:63.0cqw}
-
-.m2-css-title{
-  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN",sans-serif;
-  font-weight:900;font-size:4.4cqw;line-height:1.15;color:#1A3588;
-}
-.m2-css-addr{
-  margin-top:0.8cqw;padding-left:11cqw;
-  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN",sans-serif;
-  font-weight:500;font-size:2.45cqw;line-height:1.35;color:#1A3588;
-}
+.m2-item-4{left:33.5%;top:67.2%;width:62.5cqw}
 
 /* ============ 配置確認モード：URLの末尾に ?debug を付ける ============ */
 body.debug .layer,body.debug .mokuji-item,body.debug .m2-item{outline:1px dashed #ff00cc}
@@ -227,20 +216,22 @@ body.debug .layer::after{
     <h2 class="mokuji-title">もくじ</h2>
 
     <div class="mokuji-item mokuji-1" data-spring>
-      <div class="mokuji-num-circle"><span class="mokuji-num-text">1</span></div>
+      <div class="mokuji-num-circle">
+        <img class="mokuji-num-img n1" src="images/topic_mokuji_2.png" alt="1" loading="lazy" decoding="async">
+      </div>
       <span class="mokuji-label">鹿 tariyan</span>
     </div>
 
     <div class="mokuji-item mokuji-2" data-spring>
       <span class="mokuji-label">かっぱ亭</span>
       <div class="mokuji-num-circle">
-        <img class="mokuji-num-img num-2" src="images/topic_mokuji_3.png" alt="2" loading="lazy" decoding="async">
+        <img class="mokuji-num-img n2" src="images/topic_mokuji_3_2.png" alt="2" loading="lazy" decoding="async">
       </div>
     </div>
 
     <div class="mokuji-item mokuji-3" data-spring>
       <div class="mokuji-num-circle">
-        <img class="mokuji-num-img num-3" src="images/topic_mokuji_4.png" alt="3" loading="lazy" decoding="async">
+        <img class="mokuji-num-img n3" src="images/topic_mokuji_4_2.png" alt="3" loading="lazy" decoding="async">
       </div>
       <span class="mokuji-label">Ensemble</span>
     </div>
@@ -248,7 +239,7 @@ body.debug .layer::after{
     <div class="mokuji-item mokuji-4" data-spring>
       <span class="mokuji-label">フレンチバルナカムラ</span>
       <div class="mokuji-num-circle">
-        <img class="mokuji-num-img num-4" src="images/topic_mokuji_5.png" alt="4" loading="lazy" decoding="async">
+        <img class="mokuji-num-img n4" src="images/topic_mokuji_5_2.png" alt="4" loading="lazy" decoding="async">
       </div>
     </div>
   </nav>
@@ -368,17 +359,16 @@ body.debug .layer::after{
     <div class="m2-photo m2-photo-4"><img src="images/french_left_baked.png" alt="フレンチバルナカムラ 外観" loading="lazy" decoding="async"></div>
 
     <div class="m2-item m2-item-1" data-spring>
-      <img src="images/topic_mokuji_6.png" alt="鹿 tariyan 鹿児島県薩摩川内市東向田14-12" loading="lazy" decoding="async">
+      <img src="images/topic_mokuji_6_2.png" alt="鹿 tariyan 鹿児島県薩摩川内市東向田14-12" loading="lazy" decoding="async">
     </div>
     <div class="m2-item m2-item-2" data-spring>
-      <img src="images/topic_mokuji_7.png" alt="かっぱ亭 鹿児島県薩摩川内市田海町1523" loading="lazy" decoding="async">
+      <img src="images/topic_mokuji_7_2.png" alt="かっぱ亭 鹿児島県薩摩川内市田海町1523" loading="lazy" decoding="async">
     </div>
     <div class="m2-item m2-item-3" data-spring>
-      <img src="images/topic_mokuji_8.png" alt="Ensemble 鹿児島県薩摩川内市上川内町5253" loading="lazy" decoding="async">
+      <img src="images/topic_mokuji_8_2.png" alt="Ensemble 鹿児島県薩摩川内市上川内町5253" loading="lazy" decoding="async">
     </div>
     <div class="m2-item m2-item-4" data-spring>
-      <div class="m2-css-title">フレンチバルナカムラ</div>
-      <div class="m2-css-addr">鹿児島県薩摩川内市西向田町１４−２３<br>カリヤビル２０２</div>
+      <img src="images/topi_mokuji_9.png" alt="フレンチバルナカムラ 鹿児島県薩摩川内市西向田町14-23 カリヤビル202" loading="lazy" decoding="async">
     </div>
   </footer>
 
