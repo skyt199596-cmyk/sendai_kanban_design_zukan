@@ -7,7 +7,7 @@
 <title>薩摩川内市 店舗看板意匠 解剖図鑑</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Shippori+Mincho+B1:wght@800&display=swap" rel="stylesheet">
 <script>
   /* 動きを減らす設定の端末では、アニメーションを無効にする */
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('anim');
@@ -44,7 +44,10 @@ img{display:block;max-width:none;user-select:none;-webkit-user-drag:none}
 /* ============ 記事ページ ============
    1ページ＝基準サイズ 421 x 596。見開きの左ページ・右ページを縦に並べる。
    各レイヤーは --x --y --w（基準px）で配置する。 */
-.sheet{position:relative;aspect-ratio:421/596;overflow:hidden;background:var(--bg)}
+.sheet{
+  position:relative;aspect-ratio:421/596;overflow:hidden;background:var(--bg);
+  container-type:inline-size;
+}
 .layer{
   position:absolute;
   left:calc(var(--x) / 421 * 100%);
@@ -55,17 +58,35 @@ img{display:block;max-width:none;user-select:none;-webkit-user-drag:none}
 .layer img{width:100%;height:auto}
 .layer.box{height:calc(var(--h) / 596 * 100%)}
 
+/* 未送付テキストのCSS再現用 */
+.layer.txt .txt-inner{
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  color:#B9D5DC;
+}
+.layer.txt h2{
+  margin:0 0 2.6cqw;font-size:4.4cqw;font-weight:700;line-height:1.25;letter-spacing:0.02em;
+  text-align:center;
+}
+.layer.txt p{
+  margin:0;font-size:2.48cqw;font-weight:400;line-height:1.72;letter-spacing:0.01em;
+}
+
 /* ページに入ったとき、トピックや写真がふわっと現れる */
-.anim .layer[data-reveal] > img{
-  opacity:0;transform:translateY(48px) scale(.9);
+.anim .layer[data-reveal] > img,
+.anim .layer[data-reveal] > .txt-inner{
+  opacity:0;transform:translateY(28px) scale(.92);
   transition:opacity .7s ease,transform .9s cubic-bezier(.2,.7,.2,1);
   transition-delay:calc(var(--i,0) * 70ms);
 }
-.anim .layer[data-reveal][data-from="l"] > img{transform:translateX(-60px) scale(.92)}
-.anim .layer[data-reveal][data-from="r"] > img{transform:translateX(60px) scale(.92)}
-.anim .layer[data-reveal][data-from="d"] > img{transform:translateY(-60px) scale(.85)}
+.anim .layer[data-reveal][data-from="l"] > img,
+.anim .layer[data-reveal][data-from="l"] > .txt-inner{transform:translateX(-36px) scale(.94)}
+.anim .layer[data-reveal][data-from="r"] > img,
+.anim .layer[data-reveal][data-from="r"] > .txt-inner{transform:translateX(36px) scale(.94)}
+.anim .layer[data-reveal][data-from="d"] > img,
+.anim .layer[data-reveal][data-from="d"] > .txt-inner{transform:translateY(-36px) scale(.88)}
 .anim .layer.box[data-reveal]{opacity:0;transition:opacity .7s ease;transition-delay:calc(var(--i,0) * 70ms)}
-.anim .sheet.in .layer[data-reveal] > img{opacity:1;transform:none}
+.anim .sheet.in .layer[data-reveal] > img,
+.anim .sheet.in .layer[data-reveal] > .txt-inner{opacity:1;transform:none}
 .anim .sheet.in .layer.box[data-reveal]{opacity:1}
 
 /* 未制作の記事枠（あとで差し替え） */
@@ -91,11 +112,7 @@ body.debug .layer::after{
     <p class="presented">presented by<br>Sendaishoko high school<br>Tokumaru Kanade</p>
   </header>
 
-  <!-- ================= 記事 =================
-       data-depth : 縦の動き。0=動かない／マイナス=手前（大きく動く）／プラス=奥（ゆっくり）
-       data-dx    : 横の動き　　data-rot : 傾き（度）　　data-zoom : ズーム量
-       data-lock  : t=上端 / b=下端 がページの端に接している素材（動いても隙間が出ないよう制限）
-       data-from  : 現れる向き（l=左 / r=右 / d=上）　　data-name : ?debug のとき表示される素材名 -->
+  <!-- ================= 記事1：鹿タリヤン ================= -->
   <section class="sheet" id="tariyan-1" aria-label="鹿タリヤン" style="--bg:#087169">
     <div class="layer" data-name="bg_tariyan_02" data-depth="0" style="--x:-32;--y:-12;--w:960"><img src="images/bg_tariyan_02.png" alt="" loading="lazy" decoding="async"></div>
     <div class="layer" data-name="bg_tariyan_01" data-depth="0" style="--x:0;--y:0;--w:421"><img src="images/bg_tariyan_01.png" alt="鹿タリヤンの外観" loading="lazy" decoding="async"></div>
@@ -117,6 +134,8 @@ body.debug .layer::after{
     <div class="layer" data-name="topic_tariyan_05" data-depth="-0.25" data-reveal style="--x:119;--y:442;--w:127"><img src="images/topic_tariyan_05.png" alt="素材が生む温もり" loading="lazy" decoding="async"></div>
     <div class="layer" data-name="bg_tariyan_06" data-depth="-0.7" data-rot="2" data-from="r" data-reveal style="--x:251;--y:119;--w:157"><img src="images/bg_tariyan_06.png" alt="鹿タリヤンの看板" loading="lazy" decoding="async"></div>
   </section>
+
+  <!-- ================= 記事2：かっぱ亭 ================= -->
   <section class="sheet" id="kappatei-1" aria-label="かっぱ亭" style="--bg:#35838D">
     <div class="layer" data-name="kappatei_left_baked" data-depth="0" data-zoom="0.04" style="--x:0;--y:0;--w:421"><img src="images/kappatei_left_baked.png" alt="かっぱ亭の外観（田海店・東向田店）" loading="lazy" decoding="async"></div>
   </section>
@@ -135,16 +154,76 @@ body.debug .layer::after{
     <div class="layer" data-name="topic_kappatei_08" data-depth="-0.55" data-dx="0.1" data-from="l" data-reveal style="--x:12;--y:411;--w:235"><img src="images/topic_kappatei_08.png" alt="かっぱ亭の看板" loading="lazy" decoding="async"></div>
   </section>
 
+  <!-- ================= 記事3：Ensemble ================= -->
+  <section class="sheet" id="ensemble-1" aria-label="Ensemble" style="--bg:#1D3987">
+    <div class="layer" data-name="ensemble_left_baked" data-depth="0" data-zoom="0.03" style="--x:0;--y:0;--w:421"><img src="images/ensemble_left_baked.png" alt="Drink×Caf'e Ensembleの外観" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="cut_ensemble_2" data-depth="-0.35" data-dx="-0.06" data-from="r" data-reveal style="--x:219;--y:392;--w:202"><img src="images/cut_ensemble_2.png" alt="Ensemble店舗正面" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_ensemble_6" data-depth="-0.25" data-from="l" data-reveal style="--x:31;--y:434;--w:168"><img src="images/topic_ensemble_6.png" alt="おさまりが生む愛おしさ" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_ensemble_7" data-depth="-0.25" data-from="r" data-reveal style="--x:236;--y:520;--w:186"><img src="images/topic_ensemble_7.png" alt="アンサンブルの意味とは？" loading="lazy" decoding="async"></div>
+  </section>
+  <section class="sheet" id="ensemble-2" aria-label="Ensemble 解説" style="--bg:#1D3987">
+    <div class="layer" data-name="bg_ensemble" data-depth="0" data-lock="tb" style="--x:-421;--y:0;--w:842"><img src="images/bg_ensemble.png" alt="" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_ensemble_8" data-depth="-0.35" data-from="d" data-reveal style="--x:66;--y:24;--w:142"><img src="images/topic_ensemble_8.png" alt="Ensembleロゴの構成分析" loading="lazy" decoding="async"></div>
+    <div class="layer txt" data-name="text_ensemble_A(CSS)" data-depth="-0.25" data-from="r" data-reveal style="--x:223;--y:52;--w:190">
+      <div class="txt-inner">
+        <h2>全体のまとまりの良さ</h2>
+        <p>一文字一文字の個性の強さをこんなにも自然にまとめあげているのは、おそらく文字の流れと全体のまとまった形の影響だと思います。</p>
+      </div>
+    </div>
+    <div class="layer" data-name="topic_ensemble_9" data-depth="-0.4" data-from="l" data-reveal style="--x:26;--y:186;--w:377"><img src="images/topic_ensemble_9.png" alt="EnsembleロゴとフォントRavie" loading="lazy" decoding="async"></div>
+    <div class="layer txt" data-name="text_ensemble_B(CSS)" data-depth="-0.25" data-from="r" data-reveal style="--x:231;--y:367;--w:183">
+      <div class="txt-inner">
+        <h2>かすかな安定感</h2>
+        <p>一見同じ形に見えてもかすかに形が違うことで文字どうしの間など、バランスの良い密度が生まれていると思います。</p>
+      </div>
+    </div>
+    <div class="layer" data-name="cut_ensemble_1" data-depth="-0.3" data-lock="b" data-from="r" data-reveal style="--x:198;--y:468;--w:223"><img src="images/cut_ensemble_1.png" alt="店内の雑貨ディスプレイ" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_ensemble_10" data-depth="-0.45" data-dx="0.06" data-from="l" data-reveal style="--x:3;--y:479;--w:223"><img src="images/topic_ensemble_10.png" alt="入れ替えてみた比較分析" loading="lazy" decoding="async"></div>
+  </section>
+
+  <!-- ================= 記事4：フレンチバルナカムラ ================= -->
+  <section class="sheet" id="french-1" aria-label="フレンチバルナカムラ" style="--bg:#1D2A87">
+    <div class="layer" data-name="french_left_baked" data-depth="0" data-zoom="0.03" style="--x:40;--y:0;--w:381"><img src="images/french_left_baked.png" alt="フレンチバルナカムラの入口と看板" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="bg_french_1" data-depth="0" data-lock="tb" style="--x:0;--y:0;--w:42"><img src="images/bg_french_1.png" alt="" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_french_2" data-depth="-0.25" data-from="r" data-reveal style="--x:200;--y:267;--w:221"><img src="images/topic_french_2.png" alt="鹿児島県薩摩川内市西向田町14-23 カリヤビル202" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_french_1" data-depth="-0.4" data-from="l" data-reveal style="--x:40;--y:228;--w:146"><img src="images/topic_french_1.png" alt="flenchbar ナカムラ" loading="lazy" decoding="async"></div>
+  </section>
+  <section class="sheet" id="french-2" aria-label="フレンチバルナカムラ 解説" style="--bg:#1D2A87">
+    <div class="layer" data-name="bg_french_2" data-depth="0" data-lock="tb" style="--x:-421;--y:0;--w:842"><img src="images/bg_french_2.png" alt="" loading="lazy" decoding="async"></div>
+    <div class="layer box" data-name="white_strip_1(CSS)" data-depth="-0.25" data-reveal style="--x:18;--y:33;--w:180;--h:13;background:#fff"></div>
+    <div class="layer box" data-name="white_strip_2(CSS)" data-depth="-0.25" data-reveal style="--x:18;--y:71;--w:152;--h:11;background:#fff"></div>
+    <div class="layer box" data-name="white_strip_3(CSS)" data-depth="-0.25" data-reveal style="--x:18;--y:85;--w:142;--h:11;background:#fff"></div>
+    <div class="layer box" data-name="white_strip_4(CSS)" data-depth="-0.25" data-reveal style="--x:18;--y:99;--w:152;--h:11;background:#fff"></div>
+    <div class="layer box" data-name="white_strip_5(CSS)" data-depth="-0.25" data-reveal style="--x:18;--y:113;--w:152;--h:11;background:#fff"></div>
+    <div class="layer box" data-name="white_strip_6(CSS)" data-depth="-0.25" data-reveal style="--x:18;--y:127;--w:82;--h:11;background:#fff"></div>
+    <div class="layer" data-name="topic_french_5" data-depth="-0.25" data-from="l" data-reveal style="--x:18;--y:33;--w:176"><img src="images/topic_french_5.png" alt="一目で分かるおさまりの良さ" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_french_4" data-depth="-0.3" data-from="r" data-reveal style="--x:200;--y:118;--w:216"><img src="images/topic_french_4.png" alt="バルの意味" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_french_7" data-depth="-0.45" data-dx="0.06" data-reveal style="--x:10;--y:202;--w:401"><img src="images/topic_french_7.png" alt="ロゴデザインのバランス分析" loading="lazy" decoding="async"></div>
+    <div class="layer box" data-name="white_strip_7(CSS)" data-depth="-0.25" data-reveal style="--x:18;--y:406;--w:150;--h:13;background:#fff"></div>
+    <div class="layer box" data-name="white_strip_8(CSS)" data-depth="-0.25" data-reveal style="--x:18;--y:444;--w:146;--h:11;background:#fff"></div>
+    <div class="layer box" data-name="white_strip_9(CSS)" data-depth="-0.25" data-reveal style="--x:18;--y:458;--w:146;--h:11;background:#fff"></div>
+    <div class="layer box" data-name="white_strip_10(CSS)" data-depth="-0.25" data-reveal style="--x:18;--y:472;--w:146;--h:11;background:#fff"></div>
+    <div class="layer" data-name="topic_fernch_6" data-depth="-0.25" data-from="l" data-reveal style="--x:18;--y:406;--w:152"><img src="images/topic_fernch_6.png" alt="くずれたバランスの良さ" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_french_3" data-depth="-0.35" data-from="r" data-reveal style="--x:18;--y:509;--w:382"><img src="images/topic_french_3.png" alt="そろえてみました比較" loading="lazy" decoding="async"></div>
+  </section>
+
   <!-- ================= 未制作の記事枠（あとで差し替え） ================= -->
   <section class="block" style="--c:#009944" aria-hidden="true"></section>
-  <section class="block" style="--c:#00A1E9" aria-hidden="true"></section>
-  <section class="block" style="--c:#E4007F" aria-hidden="true"></section>
 
 </main>
 
 <script>
 (function(){
   'use strict';
+
+  /* ---------- パララックス＆カバー調整用定数 ---------- */
+  var AMP = 0.22;           // スクロールパララックスの基本振幅（画面幅に対する割合）
+  var INERTIA = 0.35;       // スクロールの勢いに応じた遅れ追従の係数
+  var COVER_RADIUS = 0.24;  // 表紙文字が逃げる影響範囲
+  var COVER_FORCE = 2.6;    // 表紙文字が逃げる力の強さ
+  var COVER_SPRING = 0.06;  // 表紙文字が戻るばねの強さ
+  var COVER_DAMP = 0.84;    // 表紙文字の減衰率
+
   var anim = document.documentElement.classList.contains('anim');
   if (/[?&]debug\b/.test(location.search)) document.body.classList.add('debug');
 
@@ -173,17 +252,17 @@ body.debug .layer::after{
   function local(cx,cy){ var r = cover.getBoundingClientRect(); return {x:cx-r.left,y:cy-r.top}; }
 
   function step(){
-    var u = W/390, R = W*0.24, moving = false;
+    var u = W/390, R = W*COVER_RADIUS, moving = false;
     chars.forEach(function(c){
       if (ptr){
         var dx = c.cx + c.x - ptr.x, dy = c.cy + c.y - ptr.y, d = Math.hypot(dx,dy) || 1;
         if (d < R){
-          var f = 1 - d/R, s = f*f*2.6*u;
+          var f = 1 - d/R, s = f*f*COVER_FORCE*u;
           c.vx += dx/d*s; c.vy += dy/d*s; c.vr += (dx>0?1:-1)*f*0.9;
         }
       }
-      c.vx -= c.x*0.06; c.vy -= c.y*0.06; c.vr -= c.r*0.06;
-      c.vx *= 0.84; c.vy *= 0.84; c.vr *= 0.84;
+      c.vx -= c.x*COVER_SPRING; c.vy -= c.y*COVER_SPRING; c.vr -= c.r*COVER_SPRING;
+      c.vx *= COVER_DAMP; c.vy *= COVER_DAMP; c.vr *= COVER_DAMP;
       c.x += c.vx; c.y += c.vy; c.r += c.vr;
       if (Math.abs(c.x)+Math.abs(c.y)+Math.abs(c.r) > 0.05 || Math.abs(c.vx)+Math.abs(c.vy) > 0.05) moving = true;
       c.el.style.transform = 'translate3d('+c.x.toFixed(2)+'px,'+c.y.toFixed(2)+'px,0) rotate('+c.r.toFixed(2)+'deg)';
@@ -226,19 +305,20 @@ body.debug .layer::after{
     cfg.set(sh, list);
   });
 
-  // ページに入るたびに素材を現す（下へも上へも、戻ったときにもう一度）
+  // ページに入るたびに素材を現す（上に戻ったときも再度アニメーションさせる）
   var revealIO = new IntersectionObserver(function(es){
     es.forEach(function(e){
-      if (e.intersectionRatio >= 0.15) e.target.classList.add('in');
-      else if (!e.isIntersecting) e.target.classList.remove('in');
+      if (e.isIntersecting) e.target.classList.add('in');
+      else e.target.classList.remove('in');
     });
-  }, {threshold:[0, 0.15]});
+  }, {threshold:0.12});
   sheets.forEach(function(s){ revealIO.observe(s); });
 
-  // 画面に見えているページだけ、スクロールに合わせて動かす
-  var AMP = 0.42;      // 動きの強さ（大きいほど強い）
-  var INERTIA = 1.1;   // スクロールの勢いで素材が遅れてついてくる強さ
-  var visible = new Set(), lastY = window.pageYOffset, lag = 0, running = false;
+  // 画面に見えているページだけ、スクロール位置＋スクロールの勢い（遅れ追従）に合わせて動かす
+  var visible = new Set(), ticking = false;
+  var lastScrollY = window.scrollY || 0;
+  var lagVel = 0;
+
   var moveIO = new IntersectionObserver(function(es){
     es.forEach(function(e){ if (e.isIntersecting) visible.add(e.target); else visible.delete(e.target); });
     request();
@@ -246,8 +326,14 @@ body.debug .layer::after{
   sheets.forEach(function(s){ moveIO.observe(s); });
 
   function update(){
-    var y = window.pageYOffset, dy = y - lastY; lastY = y;
-    lag = lag*0.88 + Math.max(-90, Math.min(90, dy))*0.6;   // 上へ戻るときは逆向きに効く
+    ticking = false;
+    var curY = window.scrollY || 0;
+    var dy = curY - lastScrollY;
+    lastScrollY = curY;
+
+    // スクロールの勢いを減衰させながら蓄積（下にスクロールで正、上で負）
+    lagVel = lagVel * 0.82 + dy * INERTIA;
+
     var vh = window.innerHeight;
     visible.forEach(function(sh){
       var r = sh.getBoundingClientRect();
@@ -256,7 +342,9 @@ body.debug .layer::after{
       var amp = r.width * AMP, H = sh.offsetHeight;
       cfg.get(sh).forEach(function(o){
         if (!o.d && !o.dx && !o.rot && !o.z) return;
-        var ty = p*o.d*amp + lag*o.d*INERTIA, tx = p*o.dx*amp;
+        // 基準位置からのパララックス + スクロールの勢いに応じた遅れ追従
+        var ty = p*o.d*amp + lagVel*(-o.d);
+        var tx = p*o.dx*amp;
         if (o.lock){
           var top = o.el.offsetTop, bot = top + o.el.offsetHeight;
           var hi = o.lock.indexOf('t') > -1 ? -top : Infinity;
@@ -264,15 +352,16 @@ body.debug .layer::after{
           ty = Math.min(Math.max(ty, lo), hi);
         }
         var sc = o.z ? 1 + o.z*(1 - Math.abs(p)) : 1;
-        var rt = o.rot ? p*o.rot*1.5 + lag*o.rot*0.05 : 0;
         o.el.style.transform = 'translate3d('+tx.toFixed(1)+'px,'+ty.toFixed(1)+'px,0)' +
-          (rt ? ' rotate('+rt.toFixed(2)+'deg)' : '') + (sc !== 1 ? ' scale('+sc.toFixed(4)+')' : '');
+          (o.rot ? ' rotate('+(p*o.rot).toFixed(2)+'deg)' : '') + (sc !== 1 ? ' scale('+sc.toFixed(4)+')' : '');
       });
     });
-    running = Math.abs(lag) > 0.05;
-    if (running) requestAnimationFrame(update);
+
+    // 慣性が残っている間はフレームを継続して元の位置に落ち着かせる
+    if (Math.abs(lagVel) > 0.15) request();
+    else lagVel = 0;
   }
-  function request(){ if (!running){ running = true; requestAnimationFrame(update); } }
+  function request(){ if (!ticking){ ticking = true; requestAnimationFrame(update); } }
   window.addEventListener('scroll', request, {passive:true});
   window.addEventListener('resize', request);
   window.addEventListener('load', request);
