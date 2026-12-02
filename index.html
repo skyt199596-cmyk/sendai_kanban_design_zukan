@@ -15,6 +15,7 @@
 <style>
 /* ============ 基本 ============ */
 *,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
 html,body{margin:0;padding:0}
 body{background:#111;-webkit-text-size-adjust:100%}
 img{display:block;max-width:none;user-select:none;-webkit-user-drag:none}
@@ -73,7 +74,7 @@ img{display:block;max-width:none;user-select:none;-webkit-user-drag:none}
 }
 .mokuji-item{
   position:absolute;display:flex;align-items:center;gap:1.8cqw;
-  will-change:transform;cursor:default;
+  will-change:transform;cursor:pointer;
 }
 /* topic_mokuji_2〜5 の楕円形サイズを 37×37（基準幅390px換算）に設定 */
 .mokuji-num-circle{
@@ -195,6 +196,23 @@ img{display:block;max-width:none;user-select:none;-webkit-user-drag:none}
 .m2-item-3{left:35.5%;top:53.8%;width:59.5cqw}
 .m2-item-4{left:33.5%;top:67.2%;width:62.5cqw}
 
+/* Googleマップボタン */
+.m2-map-btn{
+  position:absolute;z-index:3;
+  display:inline-flex;align-items:center;gap:1cqw;
+  padding:0.9cqw 2.2cqw;border-radius:999px;
+  background:#1A3588;color:#fff;text-decoration:none;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN",sans-serif;
+  font-weight:700;font-size:2.3cqw;line-height:1.2;
+  box-shadow:0 2px 6px rgba(13,33,99,.25);
+  transition:transform .15s ease,background-color .15s ease;
+}
+.m2-map-btn:hover,.m2-map-btn:focus-visible{background:#0023A0;transform:translateY(-1px)}
+.m2-map-btn-1{left:54%;top:35.8%}
+.m2-map-btn-2{left:54%;top:48.8%}
+.m2-map-btn-3{left:55%;top:61.8%}
+.m2-map-btn-4{left:56%;top:79.8%}
+
 /* ============ 配置確認モード：URLの末尾に ?debug を付ける ============ */
 body.debug .layer,body.debug .mokuji-item,body.debug .m2-item{outline:1px dashed #ff00cc}
 body.debug .layer::after{
@@ -220,28 +238,28 @@ body.debug .layer::after{
   <nav class="mokuji" id="mokuji" aria-label="もくじ">
     <h2 class="mokuji-title">もくじ</h2>
 
-    <div class="mokuji-item mokuji-1" data-spring>
+    <div class="mokuji-item mokuji-1" data-spring data-target="#tariyan-1" role="button" tabindex="0">
       <div class="mokuji-num-circle">
         <img class="mokuji-num-img n1" src="images/topic_mokuji_2.png" alt="1" decoding="async">
       </div>
       <span class="mokuji-label">鹿 tariyan</span>
     </div>
 
-    <div class="mokuji-item mokuji-2" data-spring>
+    <div class="mokuji-item mokuji-2" data-spring data-target="#kappatei-1" role="button" tabindex="0">
       <span class="mokuji-label">かっぱ亭</span>
       <div class="mokuji-num-circle">
         <img class="mokuji-num-img n2" src="images/topic_mokuji_3_2.png" data-fallback="images/topic_mokuji_3.png" alt="2" decoding="async">
       </div>
     </div>
 
-    <div class="mokuji-item mokuji-3" data-spring>
+    <div class="mokuji-item mokuji-3" data-spring data-target="#ensemble-1" role="button" tabindex="0">
       <div class="mokuji-num-circle">
         <img class="mokuji-num-img n3" src="images/topic_mokuji_4_2.png" data-fallback="images/topic_mokuji_4.png" alt="3" decoding="async">
       </div>
       <span class="mokuji-label">Ensemble</span>
     </div>
 
-    <div class="mokuji-item mokuji-4" data-spring>
+    <div class="mokuji-item mokuji-4" data-spring data-target="#french-1" role="button" tabindex="0">
       <span class="mokuji-label">フレンチバルナカムラ</span>
       <div class="mokuji-num-circle">
         <img class="mokuji-num-img n4" src="images/topic_mokuji_5_2.png" data-fallback="images/topic_mokuji_5.png" alt="4" decoding="async">
@@ -366,15 +384,22 @@ body.debug .layer::after{
     <div class="m2-item m2-item-1" data-spring>
       <img src="images/topic_mokuji_6_2.png" data-fallback="images/topic_mokuji_6.png" alt="鹿 tariyan 鹿児島県薩摩川内市東向田14-12" decoding="async">
     </div>
+    <a class="m2-map-btn m2-map-btn-1" href="https://www.google.com/maps/search/?api=1&query=%E9%B9%BF+tariyan+%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E8%96%A9%E6%91%A9%E5%B7%9D%E5%86%85%E5%B8%82%E6%9D%B1%E5%90%91%E7%94%B014-12" target="_blank" rel="noopener noreferrer">Googleマップで開く</a>
+
     <div class="m2-item m2-item-2" data-spring>
       <img src="images/topic_mokuji_7_2.png" data-fallback="images/topic_mokuji_7.png" alt="かっぱ亭 鹿児島県薩摩川内市田海町1523" decoding="async">
     </div>
+    <a class="m2-map-btn m2-map-btn-2" href="https://www.google.com/maps/search/?api=1&query=%E3%81%8B%E3%81%A3%E3%81%B1%E4%BA%AD+%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E8%96%A9%E6%91%A9%E5%B7%9D%E5%86%85%E5%B8%82%E7%94%B0%E6%B5%B7%E7%94%BA1523" target="_blank" rel="noopener noreferrer">Googleマップで開く</a>
+
     <div class="m2-item m2-item-3" data-spring>
       <img src="images/topic_mokuji_8_2.png" data-fallback="images/topic_mokuji_8.png" alt="Ensemble 鹿児島県薩摩川内市上川内町5253" decoding="async">
     </div>
+    <a class="m2-map-btn m2-map-btn-3" href="https://www.google.com/maps/search/?api=1&query=Ensemble+%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E8%96%A9%E6%91%A9%E5%B7%9D%E5%86%85%E5%B8%82%E4%B8%8A%E5%B7%9D%E5%86%85%E7%94%BA5253" target="_blank" rel="noopener noreferrer">Googleマップで開く</a>
+
     <div class="m2-item m2-item-4" data-spring>
       <img src="images/topi_mokuji_9.png" data-fallback="images/topic_mokuji_9.png" alt="フレンチバルナカムラ 鹿児島県薩摩川内市西向田町14-23 カリヤビル202" decoding="async">
     </div>
+    <a class="m2-map-btn m2-map-btn-4" href="https://www.google.com/maps/search/?api=1&query=%E3%83%95%E3%83%AC%E3%83%B3%E3%83%81%E3%83%90%E3%83%AB%E3%83%8A%E3%82%AB%E3%83%A0%E3%83%A9+%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E8%96%A9%E6%91%A9%E5%B7%9D%E5%86%85%E5%B8%82%E8%A5%BF%E5%90%91%E7%94%B0%E7%94%BA14-23" target="_blank" rel="noopener noreferrer">Googleマップで開く</a>
   </footer>
 
 </main>
@@ -407,6 +432,35 @@ body.debug .layer::after{
   document.querySelectorAll('.col[data-text]').forEach(function(col){
     Array.from(col.dataset.text).forEach(function(t){
       var s = document.createElement('span'); s.className = 'ch'; s.textContent = t; col.appendChild(s);
+    });
+  });
+
+  /* ---------- 目次アイテムのタップ／クリックジャンプ ---------- */
+  document.querySelectorAll('.mokuji-item[data-target]').forEach(function(item){
+    var targetSel = item.getAttribute('data-target');
+    var startX = 0, startY = 0;
+
+    function goTarget(){
+      var el = targetSel ? document.querySelector(targetSel) : null;
+      if (el) el.scrollIntoView({behavior: anim ? 'smooth' : 'auto', block: 'start'});
+    }
+
+    item.addEventListener('pointerdown', function(e){
+      startX = e.clientX;
+      startY = e.clientY;
+    }, {passive:true});
+
+    item.addEventListener('click', function(e){
+      if (Math.hypot(e.clientX - startX, e.clientY - startY) > 12) return;
+      e.preventDefault();
+      goTarget();
+    });
+
+    item.addEventListener('keydown', function(e){
+      if (e.key === 'Enter' || e.key === ' '){
+        e.preventDefault();
+        goTarget();
+      }
     });
   });
 
@@ -503,53 +557,71 @@ body.debug .layer::after{
   var lagVel = 0;
 
   var moveIO = new IntersectionObserver(function(es){
-    es.forEach(function(e){ if (e.isIntersecting) visible.add(e.target); else visible.delete(e.target); });
-    request();
-  }, {rootMargin:'20% 0px'});
+    es.forEach(function(e){
+      if (e.isIntersecting) visible.add(e.target);
+      else visible.delete(e.target);
+    });
+    if (visible.size) requestTick();
+  }, {rootMargin:'120px 0px'});
   sheets.forEach(function(s){ moveIO.observe(s); });
 
   function update(){
     ticking = false;
-    var curY = window.scrollY || 0;
-    var dy = curY - lastScrollY;
-    lastScrollY = curY;
+    var y = window.scrollY || window.pageYOffset || 0;
+    var dy = y - lastScrollY;
+    lastScrollY = y;
 
-    // スクロールの勢いを減衰させながら蓄積（下にスクロールで正、上で負）
-    lagVel = lagVel * 0.82 + dy * INERTIA;
+    lagVel = lagVel * 0.85 + dy * INERTIA * 0.15;
+    if (Math.abs(lagVel) < 0.02) lagVel = 0;
 
-    var vh = window.innerHeight;
+    var vh = window.innerHeight || 1;
+    var vw = window.innerWidth || 390;
+    var baseAmp = vw * AMP;
+
     visible.forEach(function(sh){
-      var r = sh.getBoundingClientRect();
-      var p = (r.top + r.height/2 - vh/2) / (vh/2 + r.height/2);   // 下から入る=+1 ／ 上へ抜ける=-1
-      p = Math.max(-1, Math.min(1, p));
-      var amp = r.width * AMP, H = sh.offsetHeight;
-      cfg.get(sh).forEach(function(o){
-        if (!o.d && !o.dx && !o.rot && !o.z) return;
-        // 基準位置からのパララックス + スクロールの勢いに応じた遅れ追従
-        var ty = p*o.d*amp + lagVel*(-o.d);
-        var tx = p*o.dx*amp;
-        if (o.lock){
-          var top = o.el.offsetTop, bot = top + o.el.offsetHeight;
-          var hi = o.lock.indexOf('t') > -1 ? -top : Infinity;
-          var lo = o.lock.indexOf('b') > -1 ? H - bot : -Infinity;
-          ty = Math.min(Math.max(ty, lo), hi);
-        }
-        var sc = o.z ? 1 + o.z*(1 - Math.abs(p)) : 1;
-        o.el.style.transform = 'translate3d('+tx.toFixed(1)+'px,'+ty.toFixed(1)+'px,0)' +
-          (o.rot ? ' rotate('+(p*o.rot).toFixed(2)+'deg)' : '') + (sc !== 1 ? ' scale('+sc.toFixed(4)+')' : '');
+      var rect = sh.getBoundingClientRect();
+      var progress = ((vh * 0.5) - (rect.top + rect.height * 0.5)) / vh;
+      var list = cfg.get(sh) || [];
+
+      list.forEach(function(item){
+        var shiftY = progress * baseAmp * item.d + lagVel * item.d;
+        var shiftX = progress * baseAmp * item.dx;
+        var rotDeg = progress * item.rot * 6;
+        var scaleVal = 1 + Math.max(0, 1 - Math.abs(progress)) * item.z;
+
+        if (item.lock === 't' && shiftY < 0) shiftY = 0;
+        if (item.lock === 'b' && shiftY > 0) shiftY = 0;
+        if (item.lock === 'tb') shiftY = 0;
+
+        item.el.style.transform =
+          'translate3d(' + shiftX.toFixed(2) + 'px,' + shiftY.toFixed(2) + 'px,0)' +
+          (rotDeg ? ' rotate(' + rotDeg.toFixed(2) + 'deg)' : '') +
+          (scaleVal !== 1 ? ' scale(' + scaleVal.toFixed(4) + ')' : '');
       });
     });
 
-    // 慣性が残っている間はフレームを継続して元の位置に落ち着かせる
-    if (Math.abs(lagVel) > 0.15) request();
-    else lagVel = 0;
+    if (Math.abs(lagVel) > 0.02 || visible.size > 0) {
+      ticking = true;
+      requestAnimationFrame(update);
+    }
   }
-  function request(){ if (!ticking){ ticking = true; requestAnimationFrame(update); } }
-  window.addEventListener('scroll', request, {passive:true});
-  window.addEventListener('resize', request);
-  window.addEventListener('load', request);
-  document.addEventListener('load', request, true);   // 画像の読み込み後に高さを取り直す
-  request();
+
+  function requestTick(){
+    if (!ticking){
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+  }
+
+  window.addEventListener('scroll', requestTick, {passive:true});
+  window.addEventListener('resize', function(){
+    sheets.forEach(function(sh){
+      if (sh.getBoundingClientRect().top < window.innerHeight * 0.88) sh.classList.add('in');
+    });
+    requestTick();
+  }, {passive:true});
+
+  requestTick();
 })();
 </script>
 </body>
