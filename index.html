@@ -75,7 +75,6 @@ img{display:block;max-width:none;user-select:none;-webkit-user-drag:none}
 .mokuji-num-img{
   position:relative;width:100%;height:auto;
 }
-/* 送付済み画像（topic_mokuji_3〜5）は右または左に余白を含むため、円内に収まるよう位置調整 */
 .mokuji-num-img.num-2{width:340%;left:-112%;top:2%}
 .mokuji-num-img.num-3{width:285%;left:82%;top:2%}
 .mokuji-num-img.num-4{width:315%;left:-104%;top:2%}
@@ -215,6 +214,8 @@ body.debug .layer::after{
   <!-- ================= 記事2：かっぱ亭 ================= -->
   <section class="sheet" id="kappatei-1" aria-label="かっぱ亭" style="--bg:#35838D">
     <div class="layer" data-name="kappatei_left_baked" data-depth="0" data-zoom="0.04" style="--x:0;--y:0;--w:421"><img src="images/kappatei_left_baked.png" alt="かっぱ亭の外観（田海店・東向田店）" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_kappatei_10" data-depth="-0.35" data-reveal style="--x:203;--y:215;--w:65"><img src="images/topic_kappatei_10.png" alt="かっぱ亭ロゴ" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_kappatei_01" data-depth="-0.2" data-from="l" data-reveal style="--x:40;--y:485;--w:235"><img src="images/topic_kappatei_01.png" alt="田海店・東向田店の住所" loading="lazy" decoding="async"></div>
   </section>
   <section class="sheet" id="kappatei-2" aria-label="かっぱ亭 解説" style="--bg:#35838D">
     <div class="layer" data-name="bg_kappatei_03" data-depth="0" data-lock="tb" style="--x:-424;--y:-13;--w:871"><img src="images/bg_kappatei_03.png" alt="" loading="lazy" decoding="async"></div>
@@ -234,6 +235,8 @@ body.debug .layer::after{
   <!-- ================= 記事3：Ensemble ================= -->
   <section class="sheet" id="ensemble-1" aria-label="Ensemble" style="--bg:#1D3987">
     <div class="layer" data-name="ensemble_left_baked" data-depth="0" data-zoom="0.03" style="--x:0;--y:0;--w:421"><img src="images/ensemble_left_baked.png" alt="Drink×Caf'e Ensembleの外観" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_ensemble_1" data-depth="-0.35" data-from="l" data-reveal style="--x:40;--y:8;--w:279"><img src="images/topic_ensemble_1.png" alt="Drink×Caf'e Ensemble" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_ensemble_2" data-depth="-0.25" data-from="l" data-reveal style="--x:40;--y:126;--w:236"><img src="images/topic_ensemble_2.png" alt="鹿児島県薩摩川内市上川内町5253" loading="lazy" decoding="async"></div>
     <div class="layer" data-name="cut_ensemble_2" data-depth="-0.35" data-dx="-0.06" data-from="r" data-reveal style="--x:219;--y:392;--w:202"><img src="images/cut_ensemble_2.png" alt="Ensemble店舗正面" loading="lazy" decoding="async"></div>
     <div class="layer" data-name="topic_ensemble_6" data-depth="-0.25" data-from="l" data-reveal style="--x:31;--y:434;--w:168"><img src="images/topic_ensemble_6.png" alt="おさまりが生む愛おしさ" loading="lazy" decoding="async"></div>
     <div class="layer" data-name="topic_ensemble_7" data-depth="-0.25" data-from="r" data-reveal style="--x:236;--y:520;--w:186"><img src="images/topic_ensemble_7.png" alt="アンサンブルの意味とは？" loading="lazy" decoding="async"></div>
@@ -247,7 +250,8 @@ body.debug .layer::after{
         <p>一文字一文字の個性の強さをこんなにも自然にまとめあげているのは、おそらく文字の流れと全体のまとまった形の影響だと思います。</p>
       </div>
     </div>
-    <div class="layer" data-name="topic_ensemble_9" data-depth="-0.4" data-from="l" data-reveal style="--x:26;--y:186;--w:377"><img src="images/topic_ensemble_9.png" alt="EnsembleロゴとフォントRavie" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_ensemble_9" data-depth="-0.4" data-from="l" data-reveal style="--x:26;--y:186;--w:377"><img src="images/topic_ensemble_9.png" alt="フォントRavie" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_ensemble_3" data-depth="-0.45" data-from="l" data-reveal style="--x:26;--y:186;--w:377"><img src="images/topic_ensemble_3.png" alt="Ensembleロゴ" loading="lazy" decoding="async"></div>
     <div class="layer txt" data-name="text_ensemble_B(CSS)" data-depth="-0.25" data-from="r" data-reveal style="--x:231;--y:367;--w:183">
       <div class="txt-inner">
         <h2>かすかな安定感</h2>
@@ -260,8 +264,9 @@ body.debug .layer::after{
 
   <!-- ================= 記事4：フレンチバルナカムラ ================= -->
   <section class="sheet" id="french-1" aria-label="フレンチバルナカムラ" style="--bg:#1D2A87">
-    <div class="layer" data-name="french_left_baked" data-depth="0" data-zoom="0.03" style="--x:40;--y:0;--w:381"><img src="images/french_left_baked.png" alt="フレンチバルナカムラの入口と看板" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="french_left_baked" data-depth="0" data-zoom="0.03" style="--x:40;--y:0;--w:381"><img src="images/french_left_baked.png" alt="フレンチバルナカムラの入口" loading="lazy" decoding="async"></div>
     <div class="layer" data-name="bg_french_1" data-depth="0" data-lock="tb" style="--x:0;--y:0;--w:42"><img src="images/bg_french_1.png" alt="" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="cut_french" data-depth="-0.55" data-rot="-2" data-from="l" data-reveal style="--x:63;--y:370;--w:137"><img src="images/cut_french.png" alt="フレンチバルナカムラの置き看板" loading="lazy" decoding="async"></div>
     <div class="layer" data-name="topic_french_2" data-depth="-0.25" data-from="r" data-reveal style="--x:200;--y:267;--w:221"><img src="images/topic_french_2.png" alt="鹿児島県薩摩川内市西向田町14-23 カリヤビル202" loading="lazy" decoding="async"></div>
     <div class="layer" data-name="topic_french_1" data-depth="-0.4" data-from="l" data-reveal style="--x:40;--y:228;--w:146"><img src="images/topic_french_1.png" alt="flenchbar ナカムラ" loading="lazy" decoding="async"></div>
   </section>
