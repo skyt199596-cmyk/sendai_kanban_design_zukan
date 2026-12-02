@@ -7,7 +7,7 @@
 <title>薩摩川内市 店舗看板意匠 解剖図鑑</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=Shippori+Mincho+B1:wght@800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Shippori+Mincho+B1:wght@800&display=swap" rel="stylesheet">
 <script>
   /* 動きを減らす設定の端末では、アニメーションを無効にする */
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('anim');
@@ -29,6 +29,11 @@ img{display:block;max-width:none;user-select:none;-webkit-user-drag:none}
 .cover-bg{
   position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;
 }
+/* kanseirei2_2.png 下部の紺帯を再現 */
+.cover::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:6.5%;
+  background:#1A3588;pointer-events:none;
+}
 .col{
   position:absolute;top:4.1%;display:flex;flex-direction:column;
   font-family:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;
@@ -39,8 +44,8 @@ img{display:block;max-width:none;user-select:none;-webkit-user-drag:none}
 .col-main{left:46.7%;font-size:17cqw}                  /* 店舗看板意匠 */
 .col-sub {left:29.5%;font-size:17cqw}                  /* 解剖図鑑 */
 .presented{
-  position:absolute;left:36.6%;top:92%;margin:0;
-  font:2.2cqw/1.25 Georgia,"Times New Roman",serif;color:#fff;
+  position:absolute;left:36.6%;top:87.8%;margin:0;
+  font:2.1cqw/1.25 Georgia,"Times New Roman",serif;color:#fff;
 }
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
@@ -55,6 +60,11 @@ img{display:block;max-width:none;user-select:none;-webkit-user-drag:none}
   content:"";position:absolute;left:-15%;top:-27%;width:128%;height:61%;
   background:#fff;border-radius:50%;pointer-events:none;
 }
+/* 目次下端から鹿タリヤンへ繋がるグラデーション帯を再現 */
+.mokuji::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:11%;
+  background:linear-gradient(180deg,#1A3588 0%,#8E8D78 100%);pointer-events:none;
+}
 .mokuji-title{
   position:absolute;left:13.2%;top:12.6%;margin:0;
   font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN",sans-serif;
@@ -65,7 +75,6 @@ img{display:block;max-width:none;user-select:none;-webkit-user-drag:none}
   position:absolute;display:flex;align-items:center;gap:1.8cqw;
   will-change:transform;cursor:default;
 }
-/* kanseirei2.png に合わせて円と番号サイズを調整 */
 .mokuji-num-circle{
   position:relative;width:15.4cqw;height:15.4cqw;border-radius:50%;background:#fff;
   display:flex;align-items:center;justify-content:center;flex-shrink:0;
@@ -89,46 +98,9 @@ img{display:block;max-width:none;user-select:none;-webkit-user-drag:none}
 .mokuji-3{left:10.5%;top:44.8%}
 .mokuji-4{left:22.5%;top:57.4%}
 
-/* ============ 裏表紙・店舗一覧 mokuji2（基準サイズ 390 x 720） ============ */
-.mokuji2{
-  position:relative;aspect-ratio:390/720;background:#1A3588;
-  container-type:inline-size;overflow:hidden;
-  -webkit-tap-highlight-color:transparent;
-}
-/* 未送付の白い大きな右寄り曲線背景をCSSで再現 */
-.mokuji2::before{
-  content:"";position:absolute;left:5.5%;top:16.5%;width:128%;height:68%;
-  background:#fff;border-radius:50%;pointer-events:none;
-}
-/* 丸型の店舗写真枠（kanseirei2.png 準拠） */
-.m2-photo{
-  position:absolute;border-radius:50%;overflow:hidden;background:#0d2163;
-  box-shadow:0 2px 8px rgba(0,0,0,.15);
-}
-.m2-photo img{width:100%;height:100%;object-fit:cover}
-.m2-photo-1{left:63.5%;top:15.2%;width:33cqw;height:33cqw}
-.m2-photo-2{left:4.5%;top:29.5%;width:33cqw;height:33cqw}
-.m2-photo-3{left:56.0%;top:43.0%;width:37cqw;height:37cqw}
-.m2-photo-4{left:17.5%;top:64.5%;width:38cqw;height:38cqw}
-
-/* 店舗名・住所アイテム（topic_mokuji_6〜8 + 4店舗目CSS補完） */
-.m2-item{
-  position:absolute;will-change:transform;cursor:default;
-}
-.m2-item img{width:100%;height:auto}
-.m2-item-1{left:36.2%;top:28.5%;width:59.5cqw}
-.m2-item-2{left:34.2%;top:41.5%;width:59.5cqw}
-.m2-item-3{left:35.5%;top:54.5%;width:59.5cqw}
-.m2-item-4{left:33.5%;top:67.5%;width:63.0cqw}
-
-.m2-css-title{
-  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN",sans-serif;
-  font-weight:900;font-size:4.4cqw;line-height:1.15;color:#1A3588;
-}
-.m2-css-addr{
-  margin-top:0.8cqw;padding-left:11cqw;
-  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN",sans-serif;
-  font-weight:500;font-size:2.45cqw;line-height:1.35;color:#1A3588;
+/* 記事間の区切り帯（kanseirei2_2.png 準拠） */
+.sep-band{
+  width:100%;aspect-ratio:390/44;background:var(--band);
 }
 
 /* ============ 記事ページ ============
@@ -178,6 +150,56 @@ img{display:block;max-width:none;user-select:none;-webkit-user-drag:none}
 .anim .sheet.in .layer[data-reveal] > img,
 .anim .sheet.in .layer[data-reveal] > .txt-inner{opacity:1;transform:none}
 .anim .sheet.in .layer.box[data-reveal]{opacity:1}
+
+/* ============ 裏表紙・店舗一覧 mokuji2（基準サイズ 390 x 720） ============ */
+.mokuji2{
+  position:relative;aspect-ratio:390/720;background:#1A3588;
+  container-type:inline-size;overflow:hidden;
+  -webkit-tap-highlight-color:transparent;
+}
+/* 未送付の白い大きな右寄り曲線背景をCSSで再現 */
+.mokuji2::before{
+  content:"";position:absolute;left:4.5%;top:12.5%;width:130%;height:71%;
+  background:#fff;border-radius:50%;pointer-events:none;
+}
+/* 丸型の店舗写真枠（kanseirei2_2.png 準拠） */
+.m2-photo{
+  position:absolute;border-radius:50%;overflow:hidden;background:#0d2163;
+  box-shadow:0 2px 8px rgba(0,0,0,.15);
+}
+.m2-photo img{width:100%;height:100%;object-fit:cover}
+/* 右上：鹿 tariyan 看板アップ */
+.m2-photo-1{left:63.8%;top:10.8%;width:34cqw;height:34cqw}
+.m2-photo-1 img{object-position:54% 38%;transform:scale(1.6)}
+/* 左上：かっぱ亭 外観 */
+.m2-photo-2{left:4.2%;top:27.5%;width:33cqw;height:33cqw}
+.m2-photo-2 img{object-position:50% 42%}
+/* 右中：Ensemble 外観 */
+.m2-photo-3{left:55.5%;top:42.5%;width:38cqw;height:38cqw}
+.m2-photo-3 img{object-position:55% 58%;transform:scale(1.25)}
+/* 左下：フレンチバルナカムラ 入口 */
+.m2-photo-4{left:17.2%;top:64.5%;width:39cqw;height:39cqw}
+.m2-photo-4 img{object-position:50% 48%}
+
+/* 店舗名・住所アイテム（topic_mokuji_6〜8 + 4店舗目CSS補完） */
+.m2-item{
+  position:absolute;will-change:transform;cursor:default;
+}
+.m2-item img{width:100%;height:auto}
+.m2-item-1{left:36.2%;top:26.5%;width:59.5cqw}
+.m2-item-2{left:34.2%;top:40.2%;width:59.5cqw}
+.m2-item-3{left:35.5%;top:53.8%;width:59.5cqw}
+.m2-item-4{left:33.5%;top:67.2%;width:63.0cqw}
+
+.m2-css-title{
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN",sans-serif;
+  font-weight:900;font-size:4.4cqw;line-height:1.15;color:#1A3588;
+}
+.m2-css-addr{
+  margin-top:0.8cqw;padding-left:11cqw;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN",sans-serif;
+  font-weight:500;font-size:2.45cqw;line-height:1.35;color:#1A3588;
+}
 
 /* ============ 配置確認モード：URLの末尾に ?debug を付ける ============ */
 body.debug .layer,body.debug .mokuji-item,body.debug .m2-item{outline:1px dashed #ff00cc}
@@ -293,9 +315,7 @@ body.debug .layer::after{
         <p>一文字一文字の個性の強さをこんなにも自然にまとめあげているのは、おそらく文字の流れと全体のまとまった形の影響だと思います。</p>
       </div>
     </div>
-    <!-- 中央の金色ロゴ -->
     <div class="layer" data-name="topic_ensemble_3" data-depth="-0.45" data-from="l" data-reveal style="--x:26;--y:194;--w:377"><img src="images/topic_ensemble_3.png" alt="Ensembleロゴ" loading="lazy" decoding="async"></div>
-    <!-- ロゴ下の「Aa / Ravie」とL字の金線（被らないよう下へ配置） -->
     <div class="layer" data-name="topic_ensemble_9" data-depth="-0.35" data-from="l" data-reveal style="--x:31;--y:343;--w:274"><img src="images/topic_ensemble_9.png" alt="フォントRavie" loading="lazy" decoding="async"></div>
     <div class="layer txt" data-name="text_ensemble_B(CSS)" data-depth="-0.25" data-from="r" data-reveal style="--x:231;--y:367;--w:183">
       <div class="txt-inner">
@@ -306,6 +326,9 @@ body.debug .layer::after{
     <div class="layer" data-name="cut_ensemble_1" data-depth="-0.3" data-lock="b" data-from="r" data-reveal style="--x:198;--y:468;--w:223"><img src="images/cut_ensemble_1.png" alt="店内の雑貨ディスプレイ" loading="lazy" decoding="async"></div>
     <div class="layer" data-name="topic_ensemble_10" data-depth="-0.45" data-dx="0.06" data-from="l" data-reveal style="--x:3;--y:479;--w:223"><img src="images/topic_ensemble_10.png" alt="入れ替えてみた比較分析" loading="lazy" decoding="async"></div>
   </section>
+
+  <!-- 区切り帯（kanseirei2_2.png 準拠） -->
+  <div class="sep-band" style="--band:#1D2A87" aria-hidden="true"></div>
 
   <!-- ================= 記事4：フレンチバルナカムラ ================= -->
   <section class="sheet" id="french-1" aria-label="フレンチバルナカムラ" style="--bg:#1D2A87">
@@ -334,9 +357,12 @@ body.debug .layer::after{
     <div class="layer" data-name="topic_french_3" data-depth="-0.35" data-from="r" data-reveal style="--x:18;--y:509;--w:382"><img src="images/topic_french_3.png" alt="そろえてみました比較" loading="lazy" decoding="async"></div>
   </section>
 
+  <!-- 赤い太帯（kanseirei2_2.png 準拠） -->
+  <div class="sep-band" style="--band:#D41317" aria-hidden="true"></div>
+
   <!-- ================= 裏表紙・店舗一覧 mokuji2（390x720） ================= -->
   <footer class="mokuji2" id="mokuji2" aria-label="掲載店舗一覧">
-    <div class="m2-photo m2-photo-1"><img src="images/bg_tariyan_01.png" alt="鹿 tariyan 外観" loading="lazy" decoding="async"></div>
+    <div class="m2-photo m2-photo-1"><img src="images/bg_tariyan_01.png" alt="鹿 tariyan 看板" loading="lazy" decoding="async"></div>
     <div class="m2-photo m2-photo-2"><img src="images/kappatei_left_baked.png" alt="かっぱ亭 外観" loading="lazy" decoding="async"></div>
     <div class="m2-photo m2-photo-3"><img src="images/ensemble_left_baked.png" alt="Ensemble 外観" loading="lazy" decoding="async"></div>
     <div class="m2-photo m2-photo-4"><img src="images/french_left_baked.png" alt="フレンチバルナカムラ 外観" loading="lazy" decoding="async"></div>
