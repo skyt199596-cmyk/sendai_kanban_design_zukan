@@ -75,28 +75,32 @@ img{display:block;max-width:none;user-select:none;-webkit-user-drag:none}
   position:absolute;display:flex;align-items:center;gap:1.8cqw;
   will-change:transform;cursor:default;
 }
-/* kanseirei2_2.png に合わせて円と番号画像のサイズを調整（バグ防止のため明示幅を指定） */
+/* topic_mokuji_2〜5 の楕円形サイズを 37×37（基準幅390px換算）に設定 */
 .mokuji-num-circle{
-  position:relative;width:14.2cqw;height:14.2cqw;border-radius:50%;background:#fff;
+  position:relative;
+  width:calc(37 / 390 * 100cqw);
+  height:calc(37 / 390 * 100cqw);
+  border-radius:50%;background:#fff;
   display:flex;align-items:center;justify-content:center;flex-shrink:0;
   overflow:visible;
 }
 .mokuji-num-img{
   display:block;max-width:none;height:auto;flex-shrink:0;
 }
-.mokuji-num-img.n1{width:9.1cqw;transform:translateX(-4%)}
-.mokuji-num-img.n2{width:10.5cqw;transform:translateY(2%)}
-.mokuji-num-img.n3{width:10.8cqw;transform:translateX(2%)}
-.mokuji-num-img.n4{width:10.5cqw;transform:translateY(-2%)}
+.mokuji-num-img.n1{width:calc(24 / 390 * 100cqw);transform:translateX(-4%)}
+.mokuji-num-img.n2{width:calc(27 / 390 * 100cqw);transform:translateY(2%)}
+.mokuji-num-img.n3{width:calc(28 / 390 * 100cqw);transform:translateX(2%)}
+.mokuji-num-img.n4{width:calc(27 / 390 * 100cqw);transform:translateY(-2%)}
 
 .mokuji-label{
   font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN",sans-serif;
   font-weight:900;font-size:4.2cqw;line-height:1.1;color:#fff;white-space:nowrap;
 }
-.mokuji-1{left:10.5%;top:19.8%}
-.mokuji-2{left:38.5%;top:32.2%}
-.mokuji-3{left:10.5%;top:44.6%}
-.mokuji-4{left:24.5%;top:57.0%}
+/* topic_mokuji_1（「もくじ」）と被らないよう下へずらした配置 */
+.mokuji-1{left:10.5%;top:23.2%}
+.mokuji-2{left:38.5%;top:35.2%}
+.mokuji-3{left:10.5%;top:47.2%}
+.mokuji-4{left:24.5%;top:59.2%}
 
 /* 記事間の区切り帯（kanseirei2_2.png 準拠） */
 .sep-band{
