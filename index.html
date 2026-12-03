@@ -16,27 +16,37 @@
 /* ============ 基本 ============ */
 *,*::before,*::after{box-sizing:border-box}
 html,body{margin:0;padding:0}
-body{background:#111;-webkit-text-size-adjust:100%}
+body{background:#001EC7;-webkit-text-size-adjust:100%}
 img{display:block;max-width:none;user-select:none;-webkit-user-drag:none}
-.page{max-width:560px;margin:0 auto;background:#fff;overflow:hidden}
+.page{width:100%;max-width:none;margin:0;background:#fff;overflow:hidden}
 
 /* ============ 表紙（基準 456 x 850） ============ */
 .cover{
-  position:relative;aspect-ratio:456/850;background:#001EC7;
+  position:relative;aspect-ratio:456/850;
+  background:#001EC7 url("images/haikei.png") center/cover no-repeat;
   container-type:inline-size;overflow:hidden;color:#fff;
   -webkit-tap-highlight-color:transparent;
 }
-.col{
-  position:absolute;display:flex;flex-direction:column;
-  font-family:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;
-  font-weight:800;line-height:1;
+.title-city{
+  position:absolute;left:50%;top:5.2cqw;transform:translateX(-50%);
+  writing-mode:vertical-rl;font-family:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;
+  font-weight:800;font-size:3.6cqw;letter-spacing:0.18em;color:#8E96C8;margin:0;
+  pointer-events:none;
 }
-.col .ch{display:flex;align-items:center;justify-content:center;width:1em;height:var(--p);will-change:transform;cursor:default}
-.col-city{left:66.6%;top:18.3cqw;font-size:9.4cqw;--p:11.2cqw;color:#6E6E6E}   /* 薩摩川内市 */
-.col-main{left:46.3%;top:18.9cqw;font-size:18.2cqw;--p:18.8cqw}              /* 店舗看板意匠 */
-.col-sub {left:28.2%;top:17.5cqw;font-size:19.8cqw;--p:23.1cqw}              /* 解剖図鑑 */
+.title-piece{
+  position:absolute;
+  left:calc(var(--x) / 456 * 100%);
+  top:calc(var(--y) / 850 * 100%);
+  width:calc(var(--w) / 456 * 100%);
+  will-change:transform,filter;
+  cursor:pointer;
+}
+.title-piece img{width:100%;height:auto}
+.title-piece.is-glitching{
+  filter:drop-shadow(-4px 0 0 rgba(255,40,80,.85)) drop-shadow(4px 0 0 rgba(0,240,255,.85));
+}
 .presented{
-  position:absolute;left:32.9%;top:171.8cqw;margin:0;
+  position:absolute;left:50%;top:171.8cqw;transform:translateX(-50%);margin:0;
   font:1.9cqw/1.3 Georgia,"Times New Roman",serif;color:#fff;white-space:nowrap;
 }
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -77,16 +87,18 @@ img{display:block;max-width:none;user-select:none;-webkit-user-drag:none}
 .gmap.pos{left:calc(var(--x) / 421 * 100%);top:calc(var(--y) / 596 * 100%)}
 .gmap:active{opacity:1}
 
-/* トピックの長押し拡大 */
-.layer[data-zoomable] img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-#zoom{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;
-  background:rgba(0,0,0,.82);padding:4vw;-webkit-tap-highlight-color:transparent}
-#zoom.open{display:flex}
-#zoom .zpanel{position:relative;max-width:94vw;max-height:84vh;border-radius:14px;padding:3vw;overflow:auto;background:var(--zbg,#222)}
-#zoom img{display:block;width:min(88vw,640px);height:auto;max-height:none}
-#zoom .zhint{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 3vh);text-align:center;
-  color:#fff;font:700 13px/1 "Noto Sans JP",sans-serif;opacity:.75;pointer-events:none}
-html.zoom-open{overflow:hidden}
+/* トピックの長押し拡大（その場でふわっと拡大） */
+.layer[data-zoomable] img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;cursor:zoom-in}
+.layer[data-zoomable] img{
+  transform-origin:center center;
+  transition:transform .42s cubic-bezier(.16,1,.3,1),filter .42s ease,opacity .7s ease;
+}
+.layer.zooming{z-index:60}
+.layer.zooming img{
+  transform:scale(var(--zs, 1.38)) !important;opacity:1 !important;
+  filter:drop-shadow(0 16px 32px rgba(0,0,0,.45));
+  transition:transform .42s cubic-bezier(.16,1,.3,1),filter .42s ease !important;
+}
 .layer{
   position:absolute;
   left:calc(var(--x) / 421 * 100%);
@@ -126,9 +138,21 @@ body.debug .layer::after{
   <!-- ================= 表紙 ================= -->
   <header class="cover" id="cover">
     <h1 class="sr-only">薩摩川内市 店舗看板意匠 解剖図鑑</h1>
-    <div class="col col-city" data-text="薩摩川内市" aria-hidden="true"></div>
-    <div class="col col-main" data-text="店舗看板意匠" aria-hidden="true"></div>
-    <div class="col col-sub"  data-text="解剖図鑑"     aria-hidden="true"></div>
+    <p class="title-city" aria-hidden="true">薩摩川内市</p>
+    <!-- 中央のグリッチ縦ライン（title_07） -->
+    <div class="title-piece" data-name="title_07" style="--x:210;--y:175;--w:66"><img src="images/title_07.png" alt="" decoding="async"></div>
+    <!-- 解（title_04） -->
+    <div class="title-piece" data-name="title_04" style="--x:88;--y:215;--w:152"><img src="images/title_04.png" alt="解" decoding="async"></div>
+    <!-- 剖（title_06） -->
+    <div class="title-piece" data-name="title_06" style="--x:126;--y:388;--w:150"><img src="images/title_06.png" alt="剖" decoding="async"></div>
+    <!-- 図鑑（title_05） -->
+    <div class="title-piece" data-name="title_05" style="--x:92;--y:546;--w:184"><img src="images/title_05.png" alt="図鑑" decoding="async"></div>
+    <!-- 店舗（title_01） -->
+    <div class="title-piece" data-name="title_01" style="--x:288;--y:202;--w:82"><img src="images/title_01.png" alt="店舗" decoding="async"></div>
+    <!-- 看板（title_02） -->
+    <div class="title-piece" data-name="title_02" style="--x:288;--y:366;--w:82"><img src="images/title_02.png" alt="看板" decoding="async"></div>
+    <!-- 意匠（title_03） -->
+    <div class="title-piece" data-name="title_03" style="--x:288;--y:528;--w:82"><img src="images/title_03.png" alt="意匠" decoding="async"></div>
     <p class="presented">presented by SENDAI SHOKO high school</p>
   </header>
 
@@ -159,17 +183,14 @@ body.debug .layer::after{
     </div>
   </nav>
 
-  <!-- ================= 記事（鹿タリヤン → かっぱ亭 → Ensemble → フレンチバルナカムラ → 店舗一覧） =================
-       data-depth : 縦の動き。0=動かない／マイナス=手前（大きく動く）／プラス=奥（ゆっくり）
-       data-dx    : 横の動き　　data-rot : 傾き（度）　　data-zoom : ズーム量
-       data-lock  : t=上端 / b=下端 がページの端に接している素材（動いても隙間が出ないよう制限）
-       data-from  : 現れる向き（l=左 / r=右 / d=上）　　data-name : ?debug のとき表示される素材名 -->
+  <!-- ================= 記事（鹿タリヤン → かっぱ亭 → Ensemble → フレンチバルナカムラ → 店舗一覧） ================= -->
   <section class="sheet" id="tariyan-1" aria-label="鹿タリヤン" style="--bg:#087169">
     <a class="gmap tr" href="https://www.google.com/maps/search/?api=1&query=%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E8%96%A9%E6%91%A9%E5%B7%9D%E5%86%85%E5%B8%82%E6%9D%B1%E5%90%91%E7%94%B014-12" target="_blank" rel="noopener" aria-label="鹿タリヤンの場所をGoogleマップで開く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span>Googleマップ</span></a>
     <div class="layer" data-name="bg_tariyan_02" data-depth="0" style="--x:-32;--y:-12;--w:960"><img src="images/bg_tariyan_02.png" alt="" loading="lazy" decoding="async"></div>
     <div class="layer" data-name="bg_tariyan_01" data-depth="0" style="--x:0;--y:0;--w:421"><img src="images/bg_tariyan_01.png" alt="鹿タリヤンの外観" loading="lazy" decoding="async"></div>
     <div class="layer box" data-name="bar(CSS)" data-depth="0" style="--x:0;--y:0;--w:40;--h:596;background:#BD965D"></div>
     <div class="layer" data-name="kanji_shika" data-depth="-0.5" data-from="d" data-reveal style="--x:40;--y:0;--w:145"><img src="images/kanji_shika.png" alt="鹿" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_tariyan_07" data-depth="0" data-lock="b" style="--x:40;--y:548;--w:381"><img src="images/topic_tariyan_07.png" alt="鹿児島県薩摩川内市東向田14-12" loading="lazy" decoding="async"></div>
   </section>
   <section class="sheet" id="tariyan-2" aria-label="鹿タリヤン 解説" style="--bg:#087169">
     <div class="layer" data-name="bg_tariyan_03" data-depth="-0.4" data-dx="0.08" data-lock="t" style="--x:-20;--y:-53;--w:168"><img src="images/bg_tariyan_03.png" alt="" loading="lazy" decoding="async"></div>
@@ -190,6 +211,7 @@ body.debug .layer::after{
     <a class="gmap tr" href="https://www.google.com/maps/search/?api=1&query=%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E8%96%A9%E6%91%A9%E5%B7%9D%E5%86%85%E5%B8%82%E7%94%B0%E6%B5%B7%E7%94%BA1523" target="_blank" rel="noopener" aria-label="かっぱ亭 田海店の場所をGoogleマップで開く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span>田海店 Googleマップ</span></a>
     <a class="gmap tr" href="https://www.google.com/maps/search/?api=1&query=%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E8%96%A9%E6%91%A9%E5%B7%9D%E5%86%85%E5%B8%82%E6%9D%B1%E5%90%91%E7%94%B0%E7%94%BA8-22" target="_blank" rel="noopener" aria-label="かっぱ亭 東向田店の場所をGoogleマップで開く" style="--t:15"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span>東向田店 Googleマップ</span></a>
     <div class="layer" data-name="kappatei_left_baked" data-depth="0" data-zoom="0.04" style="--x:0;--y:0;--w:421"><img src="images/kappatei_left_baked.png" alt="かっぱ亭の外観（田海店・東向田店）" loading="lazy" decoding="async"></div>
+    <div class="layer" data-name="topic_kappa_10" data-depth="0" data-lock="b" style="--x:40;--y:524;--w:381"><img src="images/topic_kappa_10.png" alt="田海店・東向田店 住所" loading="lazy" decoding="async"></div>
   </section>
   <section class="sheet" id="kappatei-2" aria-label="かっぱ亭 解説" style="--bg:#35838D">
     <div class="layer" data-name="bg_kappatei_03" data-depth="0" data-lock="tb" style="--x:-424;--y:-13;--w:871"><img src="images/bg_kappatei_03.png" alt="" loading="lazy" decoding="async"></div>
@@ -261,7 +283,6 @@ body.debug .layer::after{
 
 </main>
 
-<div id="zoom" role="dialog" aria-modal="true" aria-label="拡大表示"><div class="zpanel"><img alt=""></div><div class="zhint">タップで閉じる</div></div>
 
 <script>
 (function(){
@@ -270,7 +291,7 @@ body.debug .layer::after{
   /* ---------- 調整用の定数 ---------- */
   var AMP = 0.42;           // スクロールパララックスの強さ（大きいほど強い）
   var INERTIA = 1.1;        // スクロールの勢いで素材が遅れてついてくる強さ
-  var SPRING_RADIUS = 0.24; // 表紙・目次：指が触れたときに逃げる範囲
+  var SPRING_RADIUS = 0.24; // 目次：指が触れたときに逃げる範囲
   var SPRING_FORCE = 2.6;   // 逃げる力
   var SPRING_BACK = 0.06;   // 戻るばねの強さ
   var SPRING_DAMP = 0.84;   // 減衰
@@ -278,14 +299,55 @@ body.debug .layer::after{
   var anim = document.documentElement.classList.contains('anim');
   if (/[?&]debug\b/.test(location.search)) document.body.classList.add('debug');
 
-  /* ---------- 表紙の文字を1文字ずつ作る ---------- */
-  document.querySelectorAll('.col[data-text]').forEach(function(col){
-    Array.from(col.dataset.text).forEach(function(t){
-      var s = document.createElement('span'); s.className = 'ch'; s.textContent = t; col.appendChild(s);
-    });
-  });
+  /* ---------- 表紙：グリッチのようにカクカクっとした動き ---------- */
+  (function(){
+    var cover = document.getElementById('cover');
+    if (!cover || !anim) return;
+    var pieces = Array.from(cover.querySelectorAll('.title-piece'));
+    var glitchTimer = 0;
 
-  /* ---------- 触れると散って、ばねで戻る動き（表紙の題字・目次） ---------- */
+    function triggerGlitch(targetPieces){
+      var list = targetPieces || pieces.filter(function(){ return Math.random() < 0.45; });
+      if (!list.length && pieces.length) list = [pieces[Math.floor(Math.random() * pieces.length)]];
+      var steps = 0;
+      clearInterval(glitchTimer);
+      glitchTimer = setInterval(function(){
+        steps++;
+        if (steps > 4){
+          clearInterval(glitchTimer);
+          pieces.forEach(function(p){
+            p.style.transform = 'none';
+            p.classList.remove('is-glitching');
+          });
+          return;
+        }
+        list.forEach(function(p){
+          var gx = Math.round((Math.random() - 0.5) * 26);
+          var gy = Math.round((Math.random() - 0.5) * 14);
+          var sk = Math.round((Math.random() - 0.5) * 10);
+          p.style.transform = 'translate3d(' + gx + 'px,' + gy + 'px,0) skewX(' + sk + 'deg)';
+          p.classList.toggle('is-glitching', steps % 2 === 1);
+        });
+      }, 48);
+    }
+
+    pieces.forEach(function(p){
+      p.addEventListener('pointerenter', function(e){
+        if (e.pointerType === 'touch') return;
+        triggerGlitch([p]);
+      });
+      p.addEventListener('pointerdown', function(){
+        triggerGlitch(pieces);
+      });
+    });
+
+    setInterval(function(){
+      var r = cover.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < window.innerHeight) triggerGlitch();
+    }, 3200);
+  })();
+
+  /* ---------- 触れると散って、ばねで戻る動き（目次） ---------- */
   function setupSpring(container, itemSel, anchorSel, radiusScale, forceScale){
     if (!container) return;
     var items = Array.from(container.querySelectorAll(itemSel)).map(function(el){
@@ -327,7 +389,6 @@ body.debug .layer::after{
       });
     }
     if (anim){
-      // タッチは touch イベント（縦スクロールを妨げない）、マウスは pointer イベント
       container.addEventListener('pointermove', function(e){ if (e.pointerType==='touch') return; ptr = local(e.clientX,e.clientY); kick(); });
       container.addEventListener('pointerleave', function(e){ if (e.pointerType==='touch') return; ptr = null; kick(); });
       container.addEventListener('pointerdown', function(e){ if (e.pointerType==='touch') return; burst(local(e.clientX,e.clientY)); kick(); });
@@ -340,42 +401,53 @@ body.debug .layer::after{
     window.addEventListener('load', measure);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
   }
-  setupSpring(document.getElementById('cover'), '.ch', null, 1, 1);
   setupSpring(document.getElementById('mokuji'), '.mk-item', '.layer', 1.3, 0.9);
 
 
-  /* ---------- トピックの長押し拡大（タップ・Escで閉じる） ---------- */
+  /* ---------- トピックの長押し拡大（長押ししている間のみ、その場でふわっと拡大） ---------- */
   (function(){
-    var zoom = document.getElementById('zoom'), zimg = zoom.querySelector('img'), timer = 0, sx = 0, sy = 0, target = null, justOpened = 0;
-    var HOLD = 450;   // 長押しと判定する時間（ミリ秒）
-    function open(img){
-      var sheet = img.closest('.sheet');
-      zoom.style.setProperty('--zbg', sheet ? getComputedStyle(sheet).getPropertyValue('--bg').trim() || '#222' : '#222');
-      zimg.src = img.currentSrc || img.src; zimg.alt = img.alt || '';
-      zoom.classList.add('open'); document.documentElement.classList.add('zoom-open'); justOpened = Date.now();
+    var HOLD = 260;            // 長押しと判定する時間（ミリ秒）
+    var timer = 0, sx = 0, sy = 0, pending = null, active = null;
+    function zoomIn(img){
+      var layer = img.closest('.layer');
+      if (!layer) return;
+      var ir = img.getBoundingClientRect();
+      var f = img.offsetWidth ? ir.width / img.offsetWidth : 1;
+      img.style.setProperty('--zs', (1.38 / f).toFixed(3));
+      layer.classList.add('zooming');
+      active = layer;
     }
-    function close(){ zoom.classList.remove('open'); document.documentElement.classList.remove('zoom-open'); }
-    function cancel(){ clearTimeout(timer); timer = 0; target = null; }
+    function zoomOut(){
+      if (!active) return;
+      active.classList.remove('zooming');
+      active = null;
+    }
+    function cancel(){ clearTimeout(timer); timer = 0; pending = null; }
     function start(e, x, y){
       var img = e.target.closest && e.target.closest('.layer[data-zoomable] img');
       if (!img) return;
-      target = img; sx = x; sy = y; clearTimeout(timer);
-      timer = setTimeout(function(){ if (target) open(target); cancel(); }, HOLD);
+      pending = img; sx = x; sy = y; clearTimeout(timer);
+      timer = setTimeout(function(){ if (pending) zoomIn(pending); pending = null; }, HOLD);
     }
     function move(x, y){ if (timer && Math.hypot(x - sx, y - sy) > 12) cancel(); }
-    // タッチ：スクロールを妨げない（preventDefaultしない）
+    function release(){ cancel(); zoomOut(); }
+    // タッチ
     document.addEventListener('touchstart', function(e){ var t = e.touches[0]; start(e, t.clientX, t.clientY); }, {passive:true});
     document.addEventListener('touchmove', function(e){ var t = e.touches[0]; move(t.clientX, t.clientY); }, {passive:true});
-    ['touchend','touchcancel'].forEach(function(n){ document.addEventListener(n, cancel, {passive:true}); });
-    window.addEventListener('scroll', cancel, {passive:true});
-    // マウス
-    document.addEventListener('pointerdown', function(e){ if (e.pointerType === 'touch') return; start(e, e.clientX, e.clientY); });
-    document.addEventListener('pointermove', function(e){ if (e.pointerType === 'touch') return; move(e.clientX, e.clientY); });
-    document.addEventListener('pointerup', function(e){ if (e.pointerType !== 'touch') cancel(); });
-    // 長押しで出る「画像を保存」などのメニューを出さない
+    ['touchend','touchcancel'].forEach(function(n){ document.addEventListener(n, release, {passive:true}); });
+    // マウス（左ボタン長押ししている間のみ）
+    document.addEventListener('pointerdown', function(e){
+      if (e.pointerType === 'touch' || e.button !== 0) return;
+      start(e, e.clientX, e.clientY);
+    });
+    document.addEventListener('pointermove', function(e){
+      if (e.pointerType === 'touch') return;
+      move(e.clientX, e.clientY);
+    });
+    document.addEventListener('pointerup', function(e){ if (e.pointerType !== 'touch') release(); });
+    document.addEventListener('pointercancel', function(e){ if (e.pointerType !== 'touch') release(); });
+    window.addEventListener('blur', release);
     document.addEventListener('contextmenu', function(e){ if (e.target.closest && e.target.closest('.layer[data-zoomable]')) e.preventDefault(); });
-    zoom.addEventListener('click', function(){ if (Date.now() - justOpened > 350) close(); });
-    document.addEventListener('keydown', function(e){ if (e.key === 'Escape') close(); });
   })();
 
   /* ---------- 記事ページ ---------- */
