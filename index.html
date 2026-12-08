@@ -803,22 +803,34 @@ body.debug .layer::after{
       request();
     };
     var startTilt = function(){
+      if (tiltOn) return;
       base = null; window.addEventListener('deviceorientation', onTilt); tiltOn = true;
       tbtn.classList.add('on'); tbtn.textContent = '傾き ON'; tbtn.setAttribute('aria-pressed','true');
     };
     var stopTilt = function(){
+      if (!tiltOn) return;
       window.removeEventListener('deviceorientation', onTilt); tiltOn = false; tilt.tx = tilt.ty = 0;
       tbtn.classList.remove('on'); tbtn.textContent = '傾き OFF'; tbtn.setAttribute('aria-pressed','false'); request();
     };
+
+    var D = window.DeviceOrientationEvent;
+    if (D && typeof D.requestPermission === 'function'){
+      // iPhoneなど許可が必要な端末：最初の画面タップ時に自動リクエスト
+      var autoReq = function(){
+        document.removeEventListener('touchend', autoReq);
+        if (tiltOn) return;
+        D.requestPermission().then(function(r){ if (r === 'granted') startTilt(); }).catch(function(){});
+      };
+      document.addEventListener('touchend', autoReq, {once:true});
+    } else {
+      // Androidなど許可が不要な端末：ページを開いた瞬間に自動ON
+      startTilt();
+    }
+
     tbtn.addEventListener('click', function(){
       if (tiltOn){ stopTilt(); return; }
-      var D = window.DeviceOrientationEvent;
-      if (D && typeof D.requestPermission === 'function'){          // iPhone：最初に許可を求める
+      if (D && typeof D.requestPermission === 'function'){
         D.requestPermission().then(function(r){ if (r === 'granted') startTilt(); }).catch(function(){});
       } else { startTilt(); }
     });
   }
-})();
-</script>
-</body>
-</html>
