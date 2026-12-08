@@ -792,8 +792,11 @@ body.debug .layer::after{
      コードごと消す場合は、このブロックと、update() 内の tilt の行、CSS の #tiltBtn を削除してください。 */
   if (ENABLE_TILT && 'DeviceOrientationEvent' in window && window.matchMedia('(pointer:coarse)').matches){
     var tbtn = document.createElement('button');
-    tbtn.id = 'tiltBtn'; tbtn.type = 'button'; tbtn.textContent = '傾き OFF'; tbtn.setAttribute('aria-pressed','false');
+    tbtn.id = 'tiltBtn'; tbtn.type = 'button';
+    // 見た目は最初から「傾き ON」にしておく
+    tbtn.className = 'on'; tbtn.textContent = '傾き ON'; tbtn.setAttribute('aria-pressed','true');
     document.body.appendChild(tbtn);
+
     var tiltOn = false, base = null;
     var clamp1 = function(v){ return Math.max(-1, Math.min(1, v)); };
     var onTilt = function(e){
@@ -808,29 +811,42 @@ body.debug .layer::after{
       tbtn.classList.add('on'); tbtn.textContent = '傾き ON'; tbtn.setAttribute('aria-pressed','true');
     };
     var stopTilt = function(){
-      if (!tiltOn) return;
       window.removeEventListener('deviceorientation', onTilt); tiltOn = false; tilt.tx = tilt.ty = 0;
       tbtn.classList.remove('on'); tbtn.textContent = '傾き OFF'; tbtn.setAttribute('aria-pressed','false'); request();
     };
 
     var D = window.DeviceOrientationEvent;
     if (D && typeof D.requestPermission === 'function'){
-      // iPhoneなど許可が必要な端末：最初の画面タップ時に自動リクエスト
+      // iPhoneなど：最初に画面をタップした瞬間に許可を求める（失敗したらOFF表示に戻す）
       var autoReq = function(){
-        document.removeEventListener('touchend', autoReq);
+        document.removeEventListener('click', autoReq, true);
         if (tiltOn) return;
-        D.requestPermission().then(function(r){ if (r === 'granted') startTilt(); }).catch(function(){});
+        D.requestPermission().then(function(r){
+          if (r === 'granted') startTilt();
+          else stopTilt();
+        }).catch(function(){
+          stopTilt();
+        });
       };
-      document.addEventListener('touchend', autoReq, {once:true});
+      document.addEventListener('click', autoReq, true);
     } else {
-      // Androidなど許可が不要な端末：ページを開いた瞬間に自動ON
+      // Androidなど：ページを開いた瞬間に自動ON
       startTilt();
     }
 
     tbtn.addEventListener('click', function(){
       if (tiltOn){ stopTilt(); return; }
       if (D && typeof D.requestPermission === 'function'){
-        D.requestPermission().then(function(r){ if (r === 'granted') startTilt(); }).catch(function(){});
+        D.requestPermission().then(function(r){
+          if (r === 'granted') startTilt();
+          else stopTilt();
+        }).catch(function(){
+          stopTilt();
+        });
       } else { startTilt(); }
     });
   }
+})();
+</script>
+</body>
+</html>
