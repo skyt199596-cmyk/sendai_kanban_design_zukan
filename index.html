@@ -158,17 +158,32 @@ img{display:block;max-width:none;user-select:none;-webkit-user-drag:none}
 .anim .sheet.in .layer.box[data-reveal]{opacity:1}
 
 
-/* ============ 看板を「解剖」する（タップでスライスに分かれる） ============ */
+/* ============ 看板を「解析」する（タップで設計図スキャン＆骨格透視） ============ */
+.layer[data-dissect]{cursor:pointer}
 .layer.dissecting{z-index:55}
-.layer.dissecting > img{visibility:hidden}
-.dsx{position:absolute;inset:0;pointer-events:none}
-.dsl{position:absolute;inset:0;transition:transform .62s cubic-bezier(.2,.9,.25,1.12);will-change:transform}
-.dsl img{display:block;width:100%;height:100%;max-width:none}
-.dsx .cut{position:absolute;left:-5%;width:110%;height:0;border-top:1px solid rgba(230,57,70,.95);opacity:0;transition:opacity .35s ease}
-.dsx.open .cut{opacity:1}
-.dsx .blade{position:absolute;left:-6%;width:112%;height:2px;top:0;background:#fff;
-  box-shadow:0 0 6px #fff,0 0 16px rgba(255,90,90,.85);transition:top .5s linear,opacity .25s ease}
-
+.layer.dissecting > img{
+  filter:grayscale(1) contrast(1.45) brightness(1.05) sepia(1) hue-rotate(175deg) saturate(2.2);
+  transition:filter .45s ease;
+}
+.dsx{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:2px}
+.dsx-grid{
+  position:absolute;inset:0;opacity:0;transition:opacity .4s ease;
+  background-image:
+    linear-gradient(to right, rgba(0,240,255,.35) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0,240,255,.35) 1px, transparent 1px);
+  background-size:16.66% 16.66%;
+  box-shadow:inset 0 0 0 1.5px rgba(0,240,255,.75);
+}
+.dsx.open .dsx-grid{opacity:1}
+.dsx-svg{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .45s ease}
+.dsx.open .dsx-svg{opacity:1}
+.dsx .blade{
+  position:absolute;left:-4%;width:108%;height:2px;top:0;
+  background:#7ef9ff;
+  box-shadow:0 0 8px #00f0ff, 0 0 18px rgba(0,240,255,.9);
+  transition:top .5s linear, opacity .25s ease;
+}
+  
 /* ============ くらべる（元と変えたロゴをスライダーで比べる） ============ */
 button.gmap{border:0;appearance:none;-webkit-appearance:none;cursor:pointer}
 #cmp{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.72);padding:4vw;-webkit-tap-highlight-color:transparent}
@@ -590,55 +605,75 @@ body.debug .layer::after{
     targets.forEach(function(t){ io.observe(t); });
   })();
 
-  /* ---------- 看板の「解剖」：タップするとメスが走ってスライスに分かれる ---------- */
+ /* ---------- 看板の「解析」：タップするとスキャン光線が走り、設計図グリッド＆骨格透視になる ---------- */
   (function(){
-    var HOLD_OPEN = 2600;                       // 分かれたまま見せる時間（ミリ秒）
-    function reassemble(layer){
+    var HOLD_OPEN = 2600; // 設計図を表示したまま見せる時間（ミリ秒）
+    function closeScan(layer){
       var d = layer._dx; if (!d || d.closing) return;
       d.closing = true; clearTimeout(d.t1); clearTimeout(d.t2);
       d.stage.classList.remove('open');
-      d.slices.forEach(function(sl){ sl.style.transform = 'none'; });
+      layer.classList.remove('dissecting');
       setTimeout(function(){
         if (d.stage.parentNode) d.stage.parentNode.removeChild(d.stage);
-        layer.classList.remove('dissecting'); layer._dx = null;
-      }, 700);
+        layer._dx = null;
+      }, 450);
     }
-    function dissect(layer){
-      if (layer._dx){ reassemble(layer); return; }
+    function startScan(layer){
+      if (layer._dx){ closeScan(layer); return; }
       var img = layer.querySelector(':scope > img');
       if (!img || !img.offsetWidth) return;
-      var w = img.offsetWidth, h = img.offsetHeight, N = h > w*1.15 ? 7 : 5, src = img.currentSrc || img.src;
-      var stage = document.createElement('div'); stage.className = 'dsx';
-      var slices = [];
-      for (var i = 0; i < N; i++){
-        var top = i/N*100, bot = 100 - (i+1)/N*100;
-        var sl = document.createElement('div'); sl.className = 'dsl';
-        sl.style.clipPath = sl.style.webkitClipPath = 'inset('+top+'% 0 '+bot+'% 0)';
-        var im = new Image(); im.src = src; im.alt = ''; im.decoding = 'async'; sl.appendChild(im);
-        stage.appendChild(sl); slices.push(sl);
-        if (i > 0){ var c = document.createElement('i'); c.className = 'cut'; c.style.top = top+'%'; stage.appendChild(c); }
-      }
-      var blade = document.createElement('i'); blade.className = 'blade'; stage.appendChild(blade);
-      layer.appendChild(stage); layer.classList.add('dissecting','dissected');
-      var d = layer._dx = {stage:stage, slices:slices, t1:0, t2:0, closing:false};
-      requestAnimationFrame(function(){ requestAnimationFrame(function(){ blade.style.top = '100%'; }); });
+
+      var stage = document.createElement('div');
+      stage.className = 'dsx';
+
+      // 方眼グリッド
+      var grid = document.createElement('div');
+      grid.className = 'dsx-grid';
+      stage.appendChild(grid);
+
+      // 中心線・対角線・黄金比サークル・四隅マーカーの設計図SVG
+      var svgNS = 'http://www.w3.org/2000/svg';
+      var svg = document.createElementNS(svgNS, 'svg');
+      svg.setAttribute('viewBox', '0 0 100 100');
+      svg.setAttribute('preserveAspectRatio', 'none');
+      svg.setAttribute('class', 'dsx-svg');
+      svg.innerHTML =
+        '<line x1="50" y1="0" x2="50" y2="100" stroke="rgba(255,255,255,0.75)" stroke-width="0.6" stroke-dasharray="2,2"/>' +
+        '<line x1="0" y1="50" x2="100" y2="50" stroke="rgba(255,255,255,0.75)" stroke-width="0.6" stroke-dasharray="2,2"/>' +
+        '<line x1="0" y1="0" x2="100" y2="100" stroke="rgba(0,240,255,0.45)" stroke-width="0.5"/>' +
+        '<line x1="100" y1="0" x2="0" y2="100" stroke="rgba(0,240,255,0.45)" stroke-width="0.5"/>' +
+        '<circle cx="50" cy="50" r="30.9" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="0.6"/>' +
+        '<path d="M2,10 V2 H10 M90,2 H98 V10 M98,90 V98 H90 M10,98 H2 V90" fill="none" stroke="#fff" stroke-width="1.2"/>';
+      stage.appendChild(svg);
+
+      // スキャン光線
+      var blade = document.createElement('i');
+      blade.className = 'blade';
+      stage.appendChild(blade);
+
+      layer.appendChild(stage);
+      layer.classList.add('dissecting');
+
+      var d = layer._dx = {stage:stage, t1:0, t2:0, closing:false};
+      requestAnimationFrame(function(){
+        requestAnimationFrame(function(){ blade.style.top = '100%'; });
+      });
       d.t1 = setTimeout(function(){
-        stage.classList.add('open'); blade.style.opacity = '0';
-        slices.forEach(function(sl,k){
-          var dir = k % 2 ? 1 : -1;
-          sl.style.transform = 'translate('+(dir*w*0.055)+'px,'+((k-(N-1)/2)*h*0.012)+'px) rotate('+(dir*0.7)+'deg)';
-        });
-      }, 520);
-      d.t2 = setTimeout(function(){ reassemble(layer); }, 520 + HOLD_OPEN);
+        stage.classList.add('open');
+        blade.style.opacity = '0';
+      }, 480);
+      d.t2 = setTimeout(function(){
+        closeScan(layer);
+      }, 480 + HOLD_OPEN);
     }
     document.addEventListener('click', function(e){
       var layer = e.target.closest && e.target.closest('.layer[data-dissect]');
       if (!layer || !anim) return;
-      if (window.__zoomedAt && Date.now() - window.__zoomedAt < 600) return;   // 長押し拡大の直後は反応しない
-      dissect(layer);
+      if (window.__zoomedAt && Date.now() - window.__zoomedAt < 600) return;
+      startScan(layer);
     });
   })();
-
+  
   /* ---------- くらべる：元のロゴと変えたロゴを、指でなぞって比べる ---------- */
   (function(){
     var dlg = document.getElementById('cmp'); if (!dlg) return;
