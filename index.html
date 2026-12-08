@@ -787,63 +787,67 @@ body.debug .layer::after{
   measureLocks();
   request();
 
-  /* ===== 傾き：スマホを傾けると素材が動く =====
-     あとから外すには：上の ENABLE_TILT を false にする（ボタンも出なくなります）。
-     コードごと消す場合は、このブロックと、update() 内の tilt の行、CSS の #tiltBtn を削除してください。 */
+/* ===== 傾き：スマホを傾けると素材が動く ===== */
   if (ENABLE_TILT && 'DeviceOrientationEvent' in window && window.matchMedia('(pointer:coarse)').matches){
     var tbtn = document.createElement('button');
     tbtn.id = 'tiltBtn'; tbtn.type = 'button';
-    // 見た目は最初から「傾き ON」にしておく
-    tbtn.className = 'on'; tbtn.textContent = '傾き ON'; tbtn.setAttribute('aria-pressed','true');
+    tbtn.textContent = '傾き OFF'; tbtn.setAttribute('aria-pressed','false');
     document.body.appendChild(tbtn);
 
     var tiltOn = false, base = null;
     var clamp1 = function(v){ return Math.max(-1, Math.min(1, v)); };
     var onTilt = function(e){
       if (e.gamma == null || e.beta == null) return;
-      if (!base) base = {b:e.beta, g:e.gamma};                // 持っている角度を基準にする
-      tilt.tx = clamp1((e.gamma - base.g) / 22); tilt.ty = clamp1((e.beta - base.b) / 22);
+      if (!base) base = {b:e.beta, g:e.gamma};
+      tilt.tx = clamp1((e.gamma - base.g) / 22);
+      tilt.ty = clamp1((e.beta - base.b) / 22);
       request();
     };
     var startTilt = function(){
       if (tiltOn) return;
-      base = null; window.addEventListener('deviceorientation', onTilt); tiltOn = true;
-      tbtn.classList.add('on'); tbtn.textContent = '傾き ON'; tbtn.setAttribute('aria-pressed','true');
+      base = null;
+      window.addEventListener('deviceorientation', onTilt);
+      tiltOn = true;
+      tbtn.classList.add('on');
+      tbtn.textContent = '傾き ON';
+      tbtn.setAttribute('aria-pressed','true');
     };
     var stopTilt = function(){
-      window.removeEventListener('deviceorientation', onTilt); tiltOn = false; tilt.tx = tilt.ty = 0;
-      tbtn.classList.remove('on'); tbtn.textContent = '傾き OFF'; tbtn.setAttribute('aria-pressed','false'); request();
+      window.removeEventListener('deviceorientation', onTilt);
+      tiltOn = false;
+      tilt.tx = tilt.ty = 0;
+      tbtn.classList.remove('on');
+      tbtn.textContent = '傾き OFF';
+      tbtn.setAttribute('aria-pressed','false');
+      request();
     };
 
     var D = window.DeviceOrientationEvent;
     if (D && typeof D.requestPermission === 'function'){
-      // iPhoneなど：最初に画面をタップした瞬間に許可を求める（失敗したらOFF表示に戻す）
-      var autoReq = function(){
-        document.removeEventListener('click', autoReq, true);
+      // iPhone/iPad：画面を最初にタップした瞬間に許可ダイアログを出す
+      var firstTouch = function(){
+        document.removeEventListener('touchend', firstTouch);
         if (tiltOn) return;
         D.requestPermission().then(function(r){
           if (r === 'granted') startTilt();
-          else stopTilt();
-        }).catch(function(){
-          stopTilt();
-        });
+        }).catch(function(){});
       };
-      document.addEventListener('click', autoReq, true);
+      document.addEventListener('touchend', firstTouch);
     } else {
       // Androidなど：ページを開いた瞬間に自動ON
       startTilt();
     }
 
+    // 右下ボタンの切り替え
     tbtn.addEventListener('click', function(){
       if (tiltOn){ stopTilt(); return; }
       if (D && typeof D.requestPermission === 'function'){
         D.requestPermission().then(function(r){
           if (r === 'granted') startTilt();
-          else stopTilt();
-        }).catch(function(){
-          stopTilt();
-        });
-      } else { startTilt(); }
+        }).catch(function(){});
+      } else {
+        startTilt();
+      }
     });
   }
 })();
