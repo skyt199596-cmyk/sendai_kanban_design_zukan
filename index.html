@@ -186,6 +186,36 @@ img{display:block;max-width:none;user-select:none;-webkit-user-drag:none}
   
 /* ============ くらべる（元と変えたロゴをスライダーで比べる） ============ */
 button.gmap{border:0;appearance:none;-webkit-appearance:none;cursor:pointer}
+/* 〈くらべる〉ボタンを紙面になじませつつ自然に目立たせる */
+.cmpbtn{
+  background:#fbfaf6;
+  color:#141e46;
+  border:1.5px solid #141e46;
+  padding:1.3cqw 2.8cqw 1.3cqw 2.2cqw;
+  font-weight:900;
+  font-size:2.9cqw;
+  opacity:1;
+  box-shadow:0 4px 12px rgba(0,0,0,.32), 0 0 0 2px rgba(251,250,246,.35);
+  transition:transform .18s ease, box-shadow .18s ease;
+}
+.cmpbtn svg{
+  width:3.5cqw;
+  height:3.5cqw;
+  stroke:#141e46;
+}
+.cmpbtn:active{
+  transform:scale(.95);
+  box-shadow:0 2px 6px rgba(0,0,0,.35);
+}
+.anim .sheet.in .cmpbtn{
+  animation:cmpPulse 2.6s ease-out infinite;
+}
+@keyframes cmpPulse{
+  0%{box-shadow:0 4px 12px rgba(0,0,0,.32), 0 0 0 0 rgba(251,250,246,.75)}
+  65%{box-shadow:0 4px 12px rgba(0,0,0,.32), 0 0 0 1.8cqw rgba(251,250,246,0)}
+  100%{box-shadow:0 4px 12px rgba(0,0,0,.32), 0 0 0 0 rgba(251,250,246,0)}
+}
+  
 #cmp{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.72);padding:4vw;-webkit-tap-highlight-color:transparent}
 #cmp.open{display:flex}
 html.cmp-open{overflow:hidden}
