@@ -197,22 +197,53 @@ html.cmp-open{overflow:hidden}
 .cmp-la{left:8px}.cmp-lb{right:8px}
 .cmp-cap{margin:10px 2px 0;font-size:12px;line-height:1.7;color:#333;min-height:3.4em}
 
-/* ============ 傾き（スマホを傾けると素材が動く）：ENABLE_TILT を false にすると消えます ============ */
-#tiltBtn{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:90;
-  border:0;border-radius:99px;padding:9px 14px;font:900 12px/1 "Noto Sans JP",sans-serif;color:#fff;background:rgba(0,0,0,.5);
-  -webkit-backdrop-filter:none;opacity:.8;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#tiltBtn.on{background:#1f6feb;opacity:.95}
+/* ===== 傾き：スマホを傾けると素材が動く =====
+     あとから外すには：上の ENABLE_TILT を false にする（ボタンも出なくなります）。
+     コードごと消す場合は、このブロックと、update() 内の tilt の行、CSS の #tiltBtn を削除してください。 */
+  if (ENABLE_TILT && 'DeviceOrientationEvent' in window && window.matchMedia('(pointer:coarse)').matches){
+    var tbtn = document.createElement('button');
+    tbtn.id = 'tiltBtn'; tbtn.type = 'button'; tbtn.textContent = '傾き OFF'; tbtn.setAttribute('aria-pressed','false');
+    document.body.appendChild(tbtn);
+    var tiltOn = false, base = null;
+    var clamp1 = function(v){ return Math.max(-1, Math.min(1, v)); };
+    var onTilt = function(e){
+      if (e.gamma == null || e.beta == null) return;
+      if (!base) base = {b:e.beta, g:e.gamma};                // 持っている角度を基準にする
+      tilt.tx = clamp1((e.gamma - base.g) / 22); tilt.ty = clamp1((e.beta - base.b) / 22);
+      request();
+    };
+    var startTilt = function(){
+      if (tiltOn) return;
+      base = null; window.addEventListener('deviceorientation', onTilt); tiltOn = true;
+      tbtn.classList.add('on'); tbtn.textContent = '傾き ON'; tbtn.setAttribute('aria-pressed','true');
+    };
+    var stopTilt = function(){
+      if (!tiltOn) return;
+      window.removeEventListener('deviceorientation', onTilt); tiltOn = false; tilt.tx = tilt.ty = 0;
+      tbtn.classList.remove('on'); tbtn.textContent = '傾き OFF'; tbtn.setAttribute('aria-pressed','false'); request();
+    };
 
-/* ============ 配置確認モード：URLの末尾に ?debug を付ける ============ */
-body.debug .layer{outline:1px dashed #ff00cc}
-body.debug .layer::after{
-  content:attr(data-name);position:absolute;left:0;top:0;z-index:99;
-  font:700 9px/1.2 monospace;background:#ff00cc;color:#fff;padding:1px 3px;white-space:nowrap;
-}
-</style>
-</head>
-<body>
-<main class="page">
+    var D = window.DeviceOrientationEvent;
+    if (D && typeof D.requestPermission === 'function'){
+      // iPhoneなど許可が必要な端末：最初の画面タップ時に自動リクエスト
+      var autoReq = function(){
+        document.removeEventListener('touchend', autoReq);
+        if (tiltOn) return;
+        D.requestPermission().then(function(r){ if (r === 'granted') startTilt(); }).catch(function(){});
+      };
+      document.addEventListener('touchend', autoReq, {once:true});
+    } else {
+      // Androidなど許可が不要な端末：ページを開いた瞬間に自動ON
+      startTilt();
+    }
+
+    tbtn.addEventListener('click', function(){
+      if (tiltOn){ stopTilt(); return; }
+      if (D && typeof D.requestPermission === 'function'){
+        D.requestPermission().then(function(r){ if (r === 'granted') startTilt(); }).catch(function(){});
+      } else { startTilt(); }
+    });
+  }
 
   <!-- ================= 表紙 ================= -->
   <header class="cover" id="cover">
