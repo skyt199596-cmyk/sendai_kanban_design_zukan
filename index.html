@@ -18,13 +18,20 @@
 html,body{margin:0;padding:0}
 body{background:#001EC7;-webkit-text-size-adjust:100%}
 img{display:block;max-width:none;user-select:none;-webkit-user-drag:none}
-.page{width:100%;max-width:480px;margin:0 auto;background:#fff;overflow:hidden}
-/* PCなど広い画面：スマホ幅の細い縦長で中央に表示（大きくなりすぎない） */
-@media (min-width:700px){
+/* スマホ：画面幅いっぱい */
+.page{width:100%;max-width:100%;margin:0 auto;background:#fff;overflow:hidden}
+
+/* タブレット（iPadなど）：タブレットの画面幅に合わせて大きく表示 */
+@media (min-width:600px){
   body{background:#050a2e}
-  .page{box-shadow:0 0 0 1px rgba(255,255,255,.06),0 0 80px rgba(0,0,0,.65)}
+  .page{max-width:760px;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 0 80px rgba(0,0,0,.65)}
 }
 
+/* PCなどさらに広い画面：見やすい図鑑サイズ（または画面いっぱいにしたい場合は max-width:none） */
+@media (min-width:1024px){
+  .page{max-width:720px}
+}
+  
 /* ============ 表紙（基準 456 x 850） ============ */
 .cover{
   position:relative;aspect-ratio:456/850;
@@ -846,8 +853,9 @@ body.debug .layer::after{
   measureLocks();
   request();
 
-/* ===== 傾き：スマホを傾けると素材が動く ===== */
-  if (ENABLE_TILT && 'DeviceOrientationEvent' in window && window.matchMedia('(pointer:coarse)').matches){
+/* ===== 傾き：スマホ・タブレットを傾けると素材が動く ===== */
+  var hasTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || window.matchMedia('(pointer:coarse)').matches;
+  if (ENABLE_TILT && 'DeviceOrientationEvent' in window && hasTouch){
     var tbtn = document.createElement('button');
     tbtn.id = 'tiltBtn'; tbtn.type = 'button';
     tbtn.textContent = '傾き OFF'; tbtn.setAttribute('aria-pressed','false');
@@ -882,16 +890,24 @@ body.debug .layer::after{
     };
 
     var D = window.DeviceOrientationEvent;
-    if (D && typeof D.requestPermission === 'function'){
-      // iPhone/iPad：画面を最初にタップした瞬間に許可ダイアログを出す
-      var firstTouch = function(){
-        document.removeEventListener('touchend', firstTouch);
-        if (tiltOn) return;
+    var requestAndStart = function(){
+      if (D && typeof D.requestPermission === 'function'){
         D.requestPermission().then(function(r){
           if (r === 'granted') startTilt();
         }).catch(function(){});
+      } else {
+        startTilt();
+      }
+    };
+
+    if (D && typeof D.requestPermission === 'function'){
+      // iPhone/iPad：画面を最初にタップした瞬間に許可を求める（ボタン自体を押したときも動作）
+      var firstTouch = function(e){
+        document.removeEventListener('touchend', firstTouch);
+        if (e.target === tbtn || tiltOn) return;
+        requestAndStart();
       };
-      document.addEventListener('touchend', firstTouch);
+      document.addEventListener('touchend', firstTouch, {passive:true});
     } else {
       // Androidなど：ページを開いた瞬間に自動ON
       startTilt();
@@ -900,13 +916,7 @@ body.debug .layer::after{
     // 右下ボタンの切り替え
     tbtn.addEventListener('click', function(){
       if (tiltOn){ stopTilt(); return; }
-      if (D && typeof D.requestPermission === 'function'){
-        D.requestPermission().then(function(r){
-          if (r === 'granted') startTilt();
-        }).catch(function(){});
-      } else {
-        startTilt();
-      }
+      requestAndStart();
     });
   }
 })();
