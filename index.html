@@ -18,22 +18,14 @@
 html,body{margin:0;padding:0}
 body{background:#001EC7;-webkit-text-size-adjust:100%}
 img{display:block;max-width:none;user-select:none;-webkit-user-drag:none}
-/* スマホ・タブレット（縦向き）：常に画面幅いっぱいにフィット */
-.page{width:100%;max-width:100%;margin:0 auto;background:#fff;overflow:hidden}
+/* 基本：スマホもタブレットも画面幅いっぱいに表示 */
+.page{width:100%;max-width:none;margin:0 auto;background:#fff;overflow:hidden}
 
-/* PC・タブレット（横向きなど横長の画面）：1ページが画面の高さに綺麗に収まる幅で中央表示 */
-@media (orientation: landscape) and (min-width: 700px){
+/* 横長のPC画面のときだけ、縦長になりすぎないよう幅を調整 */
+@media (min-aspect-ratio: 1/1){
   body{background:#050a2e}
-  .page{
-    max-width:min(100%, 72vh);
-    box-shadow:0 0 0 1px rgba(255,255,255,.06),0 0 80px rgba(0,0,0,.65);
-  }
+  .page{max-width:72vh;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 0 80px rgba(0,0,0,.65)}
 }
-/* PCなどさらに広い画面：見やすい図鑑サイズ（または画面いっぱいにしたい場合は max-width:none） */
-@media (min-width:1024px){
-  .page{max-width:720px}
-}
-  
 /* ============ 表紙（基準 456 x 850） ============ */
 .cover{
   position:relative;aspect-ratio:456/850;
